@@ -6,6 +6,9 @@ import HomeSections from "../components/HomeSections.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import "../styles/global.css";
 
+const previewPortValue = process.env.NAILS_PREVIEW_ADMIN_PORT || "1337";
+const previewAdminPort = /^\d+$/.test(previewPortValue) && Number(previewPortValue) > 0 && Number(previewPortValue) <= 65535 ? Number(previewPortValue) : 1337;
+
 const page = {
 	title: "Красиво - это когда нравится вам",
 	description:
@@ -45,6 +48,38 @@ const page = {
 			<Hero {...page} />
 			<HomeSections />
 		</main>
+        {import.meta.env.DEV && process.env.NAILS_ADMIN_PREVIEW === "1" && <script is:inline define:vars={{ previewAdminPort }}>
+          (() => {
+            if (window.parent === window || !["127.0.0.1", "localhost"].includes(location.hostname)) return;
+            const adminOrigin = `http://${location.hostname}:${previewAdminPort}`;
+            if (!document.referrer.startsWith(`${adminOrigin}/`)) return;
+            const parentWindow = window.parent;
+            const receive = (event) => {
+              if (event.source !== parentWindow || event.origin !== adminOrigin) return;
+              if (event.data?.type === "nails-preview-ping") { parentWindow.postMessage({ type: "nails-preview-ready" }, adminOrigin); return; }
+              if (event.data?.type !== "nails-master-preview") return;
+              const m = event.data.master;
+              if (!m || typeof m.stableId !== "string" || !/^[a-z0-9-]+$/.test(m.stableId) || ![m.title, m.level, m.text, m.experience].every(x => typeof x === "string") || typeof m.visible !== "boolean" || !/^\/uploads\/[a-zA-Z0-9_.-]+$/.test(m.photo)) return;
+              const card = [...document.querySelectorAll("[data-master-id]")].find(el => el.dataset.masterId === m.stableId);
+              if (!card) { parentWindow.postMessage({ type: "nails-preview-missing" }, adminOrigin); return; }
+              card.hidden = !m.visible;
+              card.querySelector("h3").textContent = m.title;
+              card.querySelector(".master-card__meta").textContent = m.level;
+              const experience = card.querySelector(".master-card__experience");
+              experience.hidden = !m.experience;
+              experience.textContent = m.experience ? `Опыт работы — ${m.experience}` : "";
+              card.querySelector(".master-card__text").textContent = m.text;
+              const photo = card.querySelector(".master-card__photo");
+              if (photo instanceof HTMLImageElement) { photo.src = adminOrigin + m.photo; photo.alt = m.title; }
+              document.getElementById("masters").scrollIntoView();
+              if (m.visible) card.scrollIntoView({ block: "nearest", inline: "center" });
+              window.removeEventListener("message", receive);
+              parentWindow.postMessage({ type: "nails-preview-applied" }, adminOrigin);
+            };
+            window.addEventListener("message", receive);
+            parentWindow.postMessage({ type: "nails-preview-ready" }, adminOrigin);
+          })();
+        </script>}
 	</body>
 </html>
 

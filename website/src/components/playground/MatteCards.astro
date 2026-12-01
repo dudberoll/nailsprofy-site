@@ -1,4 +1,6 @@
 ---
+import masters from "../../data/masters.json";
+
 interface Props {
 	variant?: "all" | "masters";
 }
@@ -38,85 +40,7 @@ const carouselCards = [
 	},
 ];
 
-const masterCards = [
-	{
-		title: "Анна Алешина",
-		level: "Топ мастер ногтевого сервиса",
-		text: "Маникюр комби, аппаратный, пилочный. Наращивание ногтей акрил/гель/полигель.",
-		experience: "14 лет",
-		photo: "/images/masters/anna-aleshina.webp",
-	},
-	{
-		title: "Екатерина Ускова",
-		level: "Топ мастер ногтевого сервиса",
-		text: "Маникюр комби, аппаратный. Педикюр смарт, комби, аппаратный. Наращивание ногтей акрил/гель/полигель.",
-		experience: "15 лет",
-		photo: "/images/masters/ekaterina-uskova.webp",
-	},
-	{
-		title: "Оксана Сокол",
-		level: "Топ мастер ногтевого сервиса",
-		text: "Маникюр комби, аппаратный. Педикюр смарт, комби, аппаратный. Наращивание ногтей гель/полигель. Подология.",
-		experience: "13 лет",
-		photo: "/images/masters/oksana-sokol.webp",
-	},
-	{
-		title: "Индира Абдуллаева",
-		level: "Стилист-колорист",
-		text: "Стрижки, укладки, окрашивание волос, спа уходы. Кератин.",
-		experience: "15 лет",
-		photo: "/images/masters/indira-abdullaeva.webp",
-	},
-	{
-		title: "Василиса Сергеева",
-		level: "Бровист",
-		text: "Архитектура бровей, ламинирование бровей и ресниц, окрашивание бровей и ресниц, уходовые услуги.",
-		experience: "4 года",
-		photo: "/images/masters/vasilisa-sergeeva.webp",
-	},
-	{
-		title: "Юлия Квардакова",
-		level: "Топ мастер ногтевого сервиса",
-		text: "Маникюр комби, аппаратный. Педикюр смарт, комби, аппаратный. Наращивание ногтей гель/полигель.",
-		experience: "10 лет",
-		photo: "/images/masters/yulia-kvardakova.webp",
-	},
-	{
-		title: "София Забелкина",
-		level: "Мастер ногтевого сервиса",
-		text: "Маникюр комби, аппаратный. Педикюр смарт, комби, аппаратный. Наращивание ногтей гель/полигель.",
-		experience: "6 лет",
-		photo: "/images/masters/sofia-zabelkina.webp",
-	},
-	{
-		title: "Яна Сальникова",
-		level: "Мастер ногтевого сервиса",
-		text: "Маникюр комби, аппаратный. Педикюр смарт, комби, аппаратный. Наращивание ногтей гель/полигель.",
-		experience: "8 лет",
-		photo: "/images/masters/yana-salnikova.webp",
-	},
-	{
-		title: "Эмма Сафина",
-		level: "Мастер ногтевого сервиса",
-		text: "Маникюр комби, аппаратный, пилочный. Педикюр смарт, комби, аппаратный. Наращивание ногтей гель/полигель.",
-		experience: "8 лет",
-		photo: "/images/masters/emma-safina.webp",
-	},
-	{
-		title: "Дарья Бучнева",
-		level: "Бровист",
-		text: "Архитектура бровей, ламинирование бровей и ресниц, окрашивание бровей и ресниц, уходовые услуги.",
-		experience: "2 года",
-		photo: "/images/masters/darya-buchneva.webp",
-	},
-	{
-		title: "Анна Ефремова",
-		level: "Мастер ногтевого сервиса",
-		text: "Маникюр комби, аппаратный. Педикюр смарт, комби, аппаратный. Наращивание ногтей гель/полигель.",
-		experience: "6 лет",
-		photo: "/images/masters/anna-efremova.webp",
-	},
-];
+const masterCards: { id: string; title: string; level: string; text: string; experience: string | null; photo: string; visible: boolean }[] = masters;
 ---
 
 {
@@ -242,8 +166,8 @@ const masterCards = [
 
 		<div class="matte-carousel" data-matte-carousel aria-label="Прокручиваемые карточки мастеров">
 			{
-				masterCards.map((card) => (
-					<article class="matte-card matte-card--carousel master-card">
+				masterCards.filter((card) => card.visible || (import.meta.env.DEV && process.env.NAILS_ADMIN_PREVIEW === "1")).map((card) => (
+					<article class="matte-card matte-card--carousel master-card" data-master-id={card.id} hidden={!card.visible}>
 						{
 							card.photo ? (
 								<img class="master-card__photo" src={card.photo} alt={card.title} loading="lazy" />
@@ -254,8 +178,8 @@ const masterCards = [
 						<div class="master-card__copy">
 							<h3>{card.title}</h3>
 							<p class="master-card__meta">{card.level}</p>
-							<p class="master-card__experience">Опыт работы — {card.experience}</p>
-							<p>{card.text}</p>
+							<p class="master-card__experience" hidden={!card.experience}>{card.experience && `Опыт работы — ${card.experience}`}</p>
+							<p class="master-card__text">{card.text}</p>
 						</div>
 					</article>
 				))
@@ -797,4 +721,8 @@ const masterCards = [
 			scroll-snap-align: start;
 		}
 	}
+</style>
+
+<style>
+  .master-card[hidden], .master-card__experience[hidden] { display: none; }
 </style>

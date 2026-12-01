@@ -1,0 +1,101 @@
+[
+  {
+    "id": "anna-aleshina",
+    "title": "Анна Алешина",
+    "level": "Топ мастер ногтевого сервиса",
+    "text": "Маникюр комби, аппаратный, пилочный. Наращивание ногтей акрил/гель/полигель.",
+    "experience": "14 лет",
+    "photo": "/images/masters/anna-aleshina.webp",
+    "visible": true
+  },
+  {
+    "id": "ekaterina-uskova",
+    "title": "Екатерина Ускова",
+    "level": "Топ мастер ногтевого сервиса",
+    "text": "Маникюр комби, аппаратный. Педикюр смарт, комби, аппаратный. Наращивание ногтей акрил/гель/полигель.",
+    "experience": "15 лет",
+    "photo": "/images/masters/ekaterina-uskova.webp",
+    "visible": true
+  },
+  {
+    "id": "oksana-sokol",
+    "title": "Оксана Сокол",
+    "level": "Топ мастер ногтевого сервиса",
+    "text": "Маникюр комби, аппаратный. Педикюр смарт, комби, аппаратный. Наращивание ногтей гель/полигель. Подология.",
+    "experience": "13 лет",
+    "photo": "/images/masters/oksana-sokol.webp",
+    "visible": true
+  },
+  {
+    "id": "indira-abdullaeva",
+    "title": "Индира Абдуллаева",
+    "level": "Стилист-колорист",
+    "text": "Стрижки, укладки, окрашивание волос, спа уходы. Кератин.",
+    "experience": "15 лет",
+    "photo": "/images/masters/indira-abdullaeva.webp",
+    "visible": true
+  },
+  {
+    "id": "vasilisa-sergeeva",
+    "title": "Василиса Сергеева",
+    "level": "Бровист",
+    "text": "Архитектура бровей, ламинирование бровей и ресниц, окрашивание бровей и ресниц, уходовые услуги.",
+    "experience": "4 года",
+    "photo": "/images/masters/vasilisa-sergeeva.webp",
+    "visible": true
+  },
+  {
+    "id": "yulia-kvardakova",
+    "title": "Юлия Квардакова",
+    "level": "Топ мастер ногтевого сервиса",
+    "text": "Маникюр комби, аппаратный. Педикюр смарт, комби, аппаратный. Наращивание ногтей гель/полигель.",
+    "experience": "10 лет",
+    "photo": "/images/masters/yulia-kvardakova.webp",
+    "visible": true
+  },
+  {
+    "id": "sofia-zabelkina",
+    "title": "София Забелкина",
+    "level": "Мастер ногтевого сервиса",
+    "text": "Маникюр комби, аппаратный. Педикюр смарт, комби, аппаратный. Наращивание ногтей гель/полигель.",
+    "experience": "6 лет",
+    "photo": "/images/masters/sofia-zabelkina.webp",
+    "visible": true
+  },
+  {
+    "id": "yana-salnikova",
+    "title": "Яна Сальникова",
+    "level": "Мастер ногтевого сервиса",
+    "text": "Маникюр комби, аппаратный. Педикюр смарт, комби, аппаратный. Наращивание ногтей гель/полигель.",
+    "experience": "8 лет",
+    "photo": "/images/masters/yana-salnikova.webp",
+    "visible": true
+  },
+  {
+    "id": "emma-safina",
+    "title": "Эмма Сафина",
+    "level": "Мастер ногтевого сервиса",
+    "text": "Маникюр комби, аппаратный, пилочный. Педикюр смарт, комби, аппаратный. Наращивание ногтей гель/полигель.",
+    "experience": "8 лет",
+    "photo": "/images/masters/emma-safina.webp",
+    "visible": true
+  },
+  {
+    "id": "darya-buchneva",
+    "title": "Дарья Бучнева",
+    "level": "Бровист",
+    "text": "Архитектура бровей, ламинирование бровей и ресниц, окрашивание бровей и ресниц, уходовые услуги.",
+    "experience": "2 года",
+    "photo": "/images/masters/darya-buchneva.webp",
+    "visible": true
+  },
+  {
+    "id": "anna-efremova",
+    "title": "Анна Ефремова",
+    "level": "Мастер ногтевого сервиса",
+    "text": "Маникюр комби, аппаратный. Педикюр смарт, комби, аппаратный. Наращивание ногтей гель/полигель.",
+    "experience": "6 лет",
+    "photo": "/images/masters/anna-efremova.webp",
+    "visible": true
+  }
+]

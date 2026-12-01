@@ -1,0 +1,20 @@
+.blog-page { max-width: 1100px; margin: 0 auto; color: var(--np-text); font-family: var(--np-font); }
+.blog-page h1 { margin: 0; font-size: clamp(1.75rem, 3.2vw, 2.25rem); font-weight: 500; line-height: 1.1; letter-spacing: -.025em; }
+.masters-heading h1, .reviews-editor header h1 { font-size: clamp(1.75rem, 3.2vw, 2.25rem); font-weight: 500; line-height: 1.1; letter-spacing: -.025em; }
+.blog-page header p { margin: .45rem 0 0; color: var(--np-muted); }
+.blog-toolbar, .blog-pagination { display: flex; align-items: end; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
+.blog-toolbar label { flex: 1 1 220px; }
+.blog-toolbar label { display: block; font-weight: 600; }
+.blog-toolbar input { display: block; width: 100%; margin-top: .4rem; border: 1px solid var(--np-input); border-radius: 8px; padding: .7rem; background: white; color: inherit; font: inherit; box-sizing: border-box; }
+.blog-toolbar button, .blog-pagination button, .blog-list button { font: inherit; cursor: pointer; color: inherit; }
+.blog-toolbar button, .blog-pagination button { border: 1px solid var(--np-border); border-radius: 8px; padding: .7rem 1rem; background: white; }
+.blog-toolbar button:disabled, .blog-pagination button:disabled, .blog-list button:disabled { cursor: default; opacity: .5; }
+.blog-list { display: grid; gap: 0; border: 1px solid var(--np-border); border-radius: 12px; overflow: hidden; background: white; }
+.blog-list button { display: flex; justify-content: space-between; gap: 1rem; border: 0; border-bottom: 1px solid var(--np-border); border-radius: 0; padding: 1rem 1.2rem; background: white; text-align: left; }
+.blog-list button:last-child { border-bottom: 0; }
+.blog-list button:hover { background: var(--np-hover); }
+.blog-list span { color: var(--np-muted); }
+.blog-error { color: #a21c36; }
+@media (max-width: 700px) { .blog-list button { flex-direction: column; } .blog-pagination { align-items: center; } }
+.blog-toolbar > button { background: var(--np-primary); color: white; border-color: var(--np-primary); }
+.blog-toolbar > button:hover:not(:disabled) { background: #354a3c; }
