@@ -1,0 +1,25 @@
+{
+  "name": "nailsprofi-component-playground",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "framer-motion": "^12.40.0",
+    "lucide-react": "^0.468.0",
+    "radix-ui": "^1.8.1",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "slate": "0.94.1",
+    "slate-react": "0.98.4",
+    "slate-history": "0.93.0"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17",
+    "vite": "^7.3.3"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build"
+  }
+}

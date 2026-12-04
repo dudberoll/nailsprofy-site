@@ -1,0 +1,5 @@
+.sidebar-demo .shadcn-checkbox { display: grid; place-items: center; flex: none; width: 16px; height: 16px; padding: 0; border: 1px solid #777; border-radius: 4px; background: transparent; color: #141414; cursor: pointer; }
+.sidebar-demo .shadcn-checkbox[data-state="checked"] { background: #f5f5f5; border-color: #f5f5f5; }
+.sidebar-demo .shadcn-checkbox:focus-visible { outline: 2px solid #aaa; outline-offset: 2px; }
+.shadcn-checkbox__indicator { display: grid; place-items: center; }
+.shadcn-checkbox__indicator svg { width: 14px; height: 14px; }

@@ -1,0 +1,62 @@
+.cloud-mascot {
+  position: relative;
+  width: min(100%, clamp(124px, 22vw, 172px));
+}
+
+.cloud-mascot::before {
+  content: "";
+  position: absolute;
+  inset-inline: 8%;
+  bottom: 0;
+  height: 6%;
+  background: radial-gradient(ellipse, rgb(145 91 142 / 34%), transparent 72%);
+}
+
+.cloud-mascot__sprite {
+  position: relative;
+  transform-origin: 50% 95%;
+}
+
+.cloud-mascot__sprite img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cloud-mascot__sprite,
+  .cloud-mascot__sprite::after {
+    animation-duration: 8s;
+    animation-delay: 500ms;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+
+  .cloud-mascot__sprite {
+    animation-name: cloud-mascot-sway;
+  }
+
+  .cloud-mascot__sprite::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: url('./cloud-mascot.webp') center / contain no-repeat;
+    /* The three rays are part of the original sprite. */
+    clip-path: polygon(71% 0, 100% 0, 100% 20%, 85% 20%, 81% 16%, 71% 13%);
+    filter: brightness(1.22) drop-shadow(0 0 3px rgb(255 200 88 / 55%));
+    opacity: 0;
+    animation-name: cloud-mascot-rays;
+  }
+}
+
+@keyframes cloud-mascot-sway {
+  0%, 50%, 100% { transform: none; }
+  12.5% { transform: translateY(-5px) rotate(-2.5deg); }
+  27.5% { transform: translateY(-10px) rotate(3deg); }
+}
+
+@keyframes cloud-mascot-rays {
+  16.5%, 39% { opacity: 0; }
+  27.5% { opacity: 1; }
+}

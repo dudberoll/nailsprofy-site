@@ -1,0 +1,85 @@
+.fawn-icon {
+  --fawn-rose: #fa93b3;
+  --fawn-lilac: #d4a1e8;
+  --fawn-blue: #a5c6f3;
+  --fawn-surface: #141414;
+  display: block;
+  flex: none;
+  width: 120px;
+  aspect-ratio: 1;
+}
+
+.sidebar-demo .fawn-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.light .fawn-icon {
+  --fawn-rose: #a83865;
+  --fawn-lilac: #84539c;
+  --fawn-blue: #446ea8;
+  --fawn-surface: #f3f0ec;
+}
+
+.fawn-icon__coat {
+  fill: color-mix(in srgb, var(--fawn-surface) 90%, var(--fawn-lilac));
+}
+
+.fawn-icon__eyes {
+  fill: #65394e;
+}
+
+.fawn-icon__features {
+  fill: var(--fawn-rose);
+  stroke: none;
+}
+
+.fawn-icon__spots {
+  fill: color-mix(in srgb, var(--fawn-lilac) 22%, transparent);
+}
+
+.fawn-icon__bow {
+  fill: var(--fawn-surface);
+  stroke: var(--fawn-rose);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fawn-icon__head {
+    transform-box: view-box;
+    transform-origin: 46px 56px;
+    animation: fawn-head-tilt 6s ease-in-out infinite;
+  }
+
+  .fawn-icon__ear {
+    transform-origin: 56px 32px;
+    animation: fawn-ear-twitch 6s ease-in-out infinite;
+  }
+
+  .fawn-icon__tail {
+    transform-origin: 89px 62px;
+    animation: fawn-tail-swish 6s ease-in-out infinite;
+  }
+
+  @keyframes fawn-head-tilt {
+    0%, 20%, 84%, 100% { transform: rotate(0); }
+    45% { transform: rotate(-11deg); }
+    60% { transform: rotate(-10deg); }
+  }
+
+  @keyframes fawn-ear-twitch {
+    0%, 64%, 74%, 100% { transform: rotate(0); }
+    67% { transform: rotate(-7deg); }
+    70% { transform: rotate(3deg); }
+  }
+
+  @keyframes fawn-tail-swish {
+    0%, 26%, 42%, 100% { transform: rotate(0); }
+    31% { transform: rotate(10deg); }
+    37% { transform: rotate(-7deg); }
+  }
+}
+
+@media (max-width: 600px) {
+  .fawn-icon { width: 70px; }
+}

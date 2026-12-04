@@ -1,0 +1,24 @@
+/* ChatGPT composer appearance for the agent, preserving the existing controls. */
+.agent-ui .agent-prompt .prompt-card {
+  padding: 0 8px 8px !important;
+  border-radius: 28px !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 1px #0000000a, 0 2px 8px #0000000a, 0 4px 80px 8px #00000006 !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+.agent-ui.dark .agent-prompt .prompt-card { background: #303030 !important; }
+.agent-ui .agent-prompt .prompt-text-wrap { margin: 0 -8px; padding: 3px 3px 0; }
+.agent-ui .agent-prompt .prompt-text-wrap > div,
+.agent-ui .agent-prompt .prompt-text {
+  padding: 8px 12px 6px !important;
+  font: 400 16px/26px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+.agent-ui .agent-prompt .prompt-text { color: #0d0d0d !important; }
+.agent-ui .agent-prompt .prompt-text::placeholder { color: #8f8f8f !important; opacity: 1; }
+.agent-ui.dark .agent-prompt .prompt-text { color: #ececec !important; }
+.agent-ui .agent-prompt .prompt-toolbar { margin-top: 0 !important; justify-content: flex-end !important; gap: 0 !important; }
+.agent-ui .agent-prompt .prompt-controls button { height: 36px !important; border-radius: 9999px !important; color: #8f8f8f !important; font: 400 16px/26px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important; }
+.agent-ui .agent-prompt .prompt-send { width: 36px !important; height: 36px !important; border-radius: 9999px !important; background: #2c67c5 !important; color: #fff !important; }
+.agent-ui .agent-prompt .prompt-send:disabled { background: #e8e8e8 !important; color: #aaa !important; }
+.agent-ui.dark .agent-prompt .prompt-send:disabled { background: #515151 !important; color: #aaa !important; }
+.agent-ui .agent-prompt .prompt-toolbar > div:last-child > div { width: 36px !important; height: 36px !important; }

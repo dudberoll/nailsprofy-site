@@ -1,0 +1,32 @@
+.sidebar-demo .island-actions .notification-bell { position: relative; border: 0; border-radius: 0; background: transparent; }
+.notification-bell__count { position: absolute; top: 2px; right: 1px; min-width: 17px; height: 17px; padding: 0 3px; display: grid; place-items: center; border: 2px solid #101012; border-radius: 999px; background: #e34757; color: white; font: 600 9px/1 sans-serif; }
+[data-radix-popper-content-wrapper]:has(> .notification-panel) { position: fixed !important; top: 76px !important; right: 12px !important; left: auto !important; transform: none !important; }
+.sidebar-demo .island-actions .notification-bell:hover, .sidebar-demo .island-actions .notification-bell[data-state="open"] { background: transparent; color: #fff; }
+.notification-panel { z-index: 80; width: min(360px, calc(100vw - 24px)); padding: 12px 0; background: transparent; color: #eee; }
+.notification-panel__header { display: flex; align-items: center; gap: 8px; margin: 0 4px 16px; color: #aaa; font-size: 13px; }
+.notification-panel__label { display: flex; flex: 1; align-items: center; gap: 8px; white-space: nowrap; }
+.notification-panel__label svg { width: 16px; height: 16px; color: #777; }
+.sidebar-demo .island-actions .notification-panel__header button { display: block; width: auto; height: auto; padding: 4px; border-radius: 4px; color: #aaa; font-size: 12px; }
+.sidebar-demo .notification-panel__header button:hover { color: #fff; }
+.notification-stack { position: relative; min-height: 114px; }
+.notification-stack.is-expanded { display: flex; flex-direction: column; gap: 16px; max-height: min(70vh, 560px); overflow-y: auto; }
+.notification-stack.is-expanded { scrollbar-width: none; }
+.notification-stack.is-expanded::-webkit-scrollbar { display: none; }
+.notification-card { position: absolute; inset: 0 0 auto; display: flex; align-items: flex-start; gap: 12px; min-height: 86px; padding: 16px; border: 1px solid #303033; border-radius: 20px; background: #0e0e0e; cursor: grab; }
+.notification-stack.is-expanded .notification-card { position: relative; inset: auto; }
+.notification-card__icon { flex: none; width: 16px; height: 16px; color: #c1c1c7; }
+.sidebar-demo .island-actions .notification-card button { display: block; width: auto; height: auto; border-radius: 4px; flex: none; padding: 2px; color: #999; }
+.sidebar-demo .island-actions .notification-card .notification-card__body { display: flex; flex: 1; align-items: flex-start; gap: 12px; min-width: 0; padding: 0; background: transparent; color: #eee; text-align: left; }
+.notification-card__body > span { min-width: 0; }
+.notification-card__body strong { display: block; font-size: 12px; font-weight: 600; }
+.notification-card__description { display: block; margin-top: 5px; color: #aaa; font-size: 11px; line-height: 1.4; }
+.sidebar-demo .notification-card button:hover { color: #fff; }
+.notification-card button svg { display: block; width: 14px; height: 14px; }
+.sidebar-demo .notification-stack__empty { padding: 30px 12px; margin: 0; color: #aaa; text-align: center; font-size: 12px; }
+.light .notification-panel { color: #292521; }
+.light .notification-panel__header { color: #514b46; }
+.light .notification-card { background: #f5f1ed; border-color: #ddd4cc; }
+.sidebar-demo .light .notification-card .notification-card__body { color: #292521; }
+.light .notification-card__description { color: #6e6660; }
+.sidebar-demo .light .notification-panel__header button:hover, .sidebar-demo .light .notification-card button:hover { color: #292521; }
+@media (max-width: 800px) { [data-radix-popper-content-wrapper]:has(> .notification-panel) { top: 135px !important; } }

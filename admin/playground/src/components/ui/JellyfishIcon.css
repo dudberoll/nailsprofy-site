@@ -1,0 +1,64 @@
+.jellyfish-icon {
+  --jellyfish-blue: #a4d8f2;
+  --jellyfish-lilac: #c9a8ef;
+  --jellyfish-rose: #f39dcb;
+  display: block;
+  flex: none;
+  width: 120px;
+  aspect-ratio: 1;
+}
+
+.sidebar-demo .jellyfish-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.light .jellyfish-icon {
+  --jellyfish-blue: #397696;
+  --jellyfish-lilac: #7953a2;
+  --jellyfish-rose: #a4437d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jellyfish-icon svg {
+    animation: jellyfish-swim 5s ease-in-out infinite;
+  }
+
+  .jellyfish-icon__bell,
+  .jellyfish-icon__tentacles {
+    transform-box: view-box;
+    transform-origin: 56px 54px;
+  }
+
+  .jellyfish-icon__bell {
+    animation: jellyfish-pulse 5s ease-in-out infinite;
+  }
+
+  .jellyfish-icon__tentacles {
+    animation: jellyfish-drift 5s ease-in-out infinite;
+  }
+
+  @keyframes jellyfish-swim {
+    0%, 16%, 100% { transform: translateY(0); }
+    34% { transform: translateY(-3%); }
+    59% { transform: translateY(-8%); }
+  }
+
+  @keyframes jellyfish-pulse {
+    0%, 16%, 100% { transform: scale(1); }
+    34% { transform: scale(.85, 1.11); }
+    62% { transform: scale(1.04, .97); }
+  }
+
+  @keyframes jellyfish-drift {
+    0%, 16%, 100% { transform: skewX(0) scale(1); }
+    42% { transform: skewX(-5deg) scale(.92, 1.08); }
+    65% { transform: skewX(-2deg) scale(1, 1.03); }
+    82% { transform: skewX(3deg) scale(1); }
+  }
+}
+
+@media (max-width: 600px) {
+  .jellyfish-icon { width: 70px; }
+}

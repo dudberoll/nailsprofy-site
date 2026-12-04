@@ -10,7 +10,8 @@
     "typecheck": "bun run --cwd website typecheck",
     "check:assets": "bun run scripts/verify-assets.mjs",
     "check:deploy": "bash deploy/check.sh",
-    "check": "bun run typecheck && bun run check:assets && bun run check:deploy && bun run build",
+    "test:admin": "bun test admin/tests",
+    "check": "bun run typecheck && bun run check:assets && bun run check:deploy && bun run test:admin && bun run build",
     "preview": "bun run --cwd website preview"
   }
 }
