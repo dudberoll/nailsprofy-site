@@ -166,7 +166,7 @@ const masterCards: { id: string; title: string; level: string; text: string; exp
 
 		<div class="matte-carousel" data-matte-carousel aria-label="Прокручиваемые карточки мастеров">
 			{
-				masterCards.filter((card) => card.visible || (import.meta.env.DEV && process.env.NAILS_ADMIN_PREVIEW === "1")).map((card) => (
+				masterCards.filter((card) => card.visible).map((card) => (
 					<article class="matte-card matte-card--carousel master-card" data-master-id={card.id} hidden={!card.visible}>
 						{
 							card.photo ? (
