@@ -8,12 +8,18 @@ interface Props {
 type ArticleContentBlock =
 	| { type: "heading"; text: string; level: 2 | 3 }
 	| { type: "paragraph"; text: string }
-	| { type: "list"; items: string[] };
+	| { type: "list"; items: string[] }
+	| { type: "image"; src: string; mobile?: string };
 
 const { article } = Astro.props;
 const articleContent = article.body.reduce<ArticleContentBlock[]>((blocks, rawItem) => {
 	const item = rawItem.trim();
 	if (!item) return blocks;
+	const image = /^!\[Фото\]\((\/images\/blog\/draft-[a-f0-9]{64}\.(?:jpeg|png|webp))(?: (\/images\/blog\/draft-[a-f0-9]{64}\.(?:jpeg|png|webp)))?\)$/.exec(item);
+	if (image) {
+		blocks.push({ type: "image", src: image[1], mobile: image[2] });
+		return blocks;
+	}
 
 	if (item.startsWith("## ") || item.startsWith("### ")) {
 		blocks.push({
@@ -61,6 +67,12 @@ const articleContent = article.body.reduce<ArticleContentBlock[]>((blocks, rawIt
 			{
 				articleContent.map((block) => {
 					if (block.type === "heading") return block.level === 2 ? <h2>{block.text}</h2> : <h3>{block.text}</h3>;
+					if (block.type === "image") return (
+						<picture>
+							{block.mobile && <source media="(max-width: 700px)" srcset={block.mobile} />}
+							<img src={block.src} alt="Фото в статье" loading="lazy" decoding="async" />
+						</picture>
+					);
 					if (block.type === "list") return <ul>{block.items.map((item) => <li>{item}</li>)}</ul>;
 					return <p>{block.text}</p>;
 				})
@@ -79,6 +91,7 @@ const articleContent = article.body.reduce<ArticleContentBlock[]>((blocks, rawIt
 	.article-head h1 { margin: 0; color: var(--color-text); font-size: clamp(2rem, 3.2vw, 3.75rem); font-weight: 400; line-height: 1.08; }
 	.article-head div { display: flex; flex-wrap: wrap; gap: 0.75rem; color: rgb(39 39 35 / 58%); font-size: 0.9rem; }
 	.article-content { display: grid; gap: 1.2rem; }
+	.article-content img { display: block; width: 100%; height: auto; border-radius: 0.9rem; }
 	.article-content p { margin: 0; color: rgb(39 39 35 / 84%); font-size: clamp(1rem, 1vw, 1.05rem); line-height: 1.7; }
 	.article-content h2 { margin: clamp(1rem, 2vw, 1.75rem) 0 0; color: var(--color-text); font-size: clamp(1.5rem, 2.15vw, 2rem); font-weight: 500; line-height: 1.18; letter-spacing: -0.03em; }
 	.article-content h3 { margin: 0.1rem 0 -0.3rem; color: #514d47; font-size: clamp(1.14rem, 1.35vw, 1.35rem); font-weight: 600; line-height: 1.3; }
