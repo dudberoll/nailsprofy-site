@@ -1,0 +1,4 @@
+.masters-grid.catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.masters-grid.catalog-grid .master-card { min-height: 0; }
+@media (max-width: 950px) { .masters-grid.catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .masters-grid.catalog-grid { grid-template-columns: 1fr; } }

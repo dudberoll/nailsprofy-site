@@ -4,42 +4,34 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronRight,
-  CreditCard,
   ArrowUpRight,
   Copy,
   Check
 } from 'lucide-react';
 import { cn, copyToClipboard } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
+import { exampleDetails } from './activity-examples';
+import type { Publication } from '../../drafts';
 import { Checkbox } from './checkbox';
 
 export interface DataRowItem {
   id: string;
+  categoryInitial?: string;
   user: {
     name: string;
     email: string;
-    avatar?: string;
-    role?: string;
   };
-  status: 'active' | 'pending' | 'churned' | 'paused';
-  revenue: string | number;
+  status: 'active' | 'pending' | 'deleted';
   date: string;
-  metadata?: {
-    plan?: string;
-    sessions?: number;
-    lastActive?: string;
-    billingMethod?: string;
-    location?: string;
-  };
-  recentActivity?: Array<{
-    action: string;
-    timestamp: string;
-  }>;
+  publication?: Publication;
+  removable?: boolean;
+  draft?: { canOpen: boolean; fields: string[][]; actions: string[] };
+
 }
 
 export interface ExpandableDataRowProps {
   /** Array of row items */
-  items?: DataRowItem[];
+  items: DataRowItem[];
   /** Allow multiple open rows simultaneously */
   allowMultiple?: boolean;
   /** Initial expanded row IDs */
@@ -48,121 +40,26 @@ export interface ExpandableDataRowProps {
   isLoading?: boolean;
   /** Custom action callback */
   onRowAction?: (action: string, row: DataRowItem) => void;
-  /** Custom class name */
-  className?: string;
   selectedIds?: string[];
+  selectionKind?: 'published' | 'draft';
   onToggleSelection?: (id: string) => void;
 }
 
-export const defaultItems: DataRowItem[] = [
-  {
-    id: 'usr_01',
-    user: {
-      name: 'Sarah Connor',
-      email: 'sarah.c@cyberdyne.io',
-      role: 'Lead Architect',
-    },
-    status: 'active',
-    revenue: '$4,280',
-    date: 'Oct 24, 2026',
-    metadata: {
-      plan: 'Enterprise Plus',
-      sessions: 482,
-      lastActive: '12m ago',
-      billingMethod: 'Visa •••• 8841',
-      location: 'San Francisco, CA',
-    },
-    recentActivity: [
-      { action: 'Upgraded team seat quota to 50 members', timestamp: '2 hours ago' },
-      { action: 'Generated production API key for US-East cluster', timestamp: 'Yesterday' },
-      { action: 'Completed SAML SSO authentication setup', timestamp: '3 days ago' },
-    ],
-  },
-  {
-    id: 'usr_02',
-    user: {
-      name: 'Marcus Vance',
-      email: 'marcus@hyperion.tech',
-      role: 'VP Engineering',
-    },
-    status: 'pending',
-    revenue: '$1,950',
-    date: 'Oct 22, 2026',
-    metadata: {
-      plan: 'Growth Pro',
-      sessions: 124,
-      lastActive: '2h ago',
-      billingMethod: 'Mastercard •••• 1092',
-      location: 'London, UK',
-    },
-    recentActivity: [
-      { action: 'Requested custom SOC2 compliance report', timestamp: '4 hours ago' },
-      { action: 'Added 4 new engineers to developer workspace', timestamp: '2 days ago' },
-    ],
-  },
-  {
-    id: 'usr_03',
-    user: {
-      name: 'Elena Rostova',
-      email: 'elena@solaris.design',
-      role: 'Principal Designer',
-    },
-    status: 'active',
-    revenue: '$3,400',
-    date: 'Oct 19, 2026',
-    metadata: {
-      plan: 'Design Scale',
-      sessions: 890,
-      lastActive: 'Just now',
-      billingMethod: 'Apple Pay',
-      location: 'Berlin, DE',
-    },
-    recentActivity: [
-      { action: 'Exported component token dictionary (JSON)', timestamp: '10m ago' },
-      { action: 'Created 8 new shared motion templates', timestamp: 'Yesterday' },
-    ],
-  },
-  {
-    id: 'usr_04',
-    user: {
-      name: 'Alex Chen',
-      email: 'alex@quantum-ops.co',
-      role: 'DevOps Lead',
-    },
-    status: 'paused',
-    revenue: '$850',
-    date: 'Oct 14, 2026',
-    metadata: {
-      plan: 'Starter Team',
-      sessions: 42,
-      lastActive: '5d ago',
-      billingMethod: 'Invoice (Net-30)',
-      location: 'Toronto, CA',
-    },
-    recentActivity: [
-      { action: 'Paused subscription renewal pending budget review', timestamp: '5 days ago' },
-    ],
-  },
-  { id: 'usr_05', user: { name: 'Olivia Reed', email: 'olivia@example.com' }, status: 'active', revenue: '$1,200', date: 'Oct 12, 2026' },
-  { id: 'usr_06', user: { name: 'Daniel Park', email: 'daniel@example.com' }, status: 'pending', revenue: '$900', date: 'Oct 10, 2026' },
-  { id: 'usr_07', user: { name: 'Maya Patel', email: 'maya@example.com' }, status: 'active', revenue: '$2,100', date: 'Oct 8, 2026' },
-  { id: 'usr_08', user: { name: 'Noah Martin', email: 'noah@example.com' }, status: 'paused', revenue: '$750', date: 'Oct 6, 2026' },
-  { id: 'usr_09', user: { name: 'Sofia Kim', email: 'sofia@example.com' }, status: 'active', revenue: '$1,800', date: 'Oct 4, 2026' },
-  { id: 'usr_10', user: { name: 'Leo Morgan', email: 'leo@example.com' }, status: 'pending', revenue: '$650', date: 'Oct 2, 2026' },
-];
-
 export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
-  items = defaultItems,
+  items,
   allowMultiple = false,
-  defaultExpandedIds = ['usr_01'],
+  defaultExpandedIds = [],
   isLoading = false,
   onRowAction,
-  className,
   selectedIds = [],
+  selectionKind,
   onToggleSelection,
 }) => {
   const [expandedIds, setExpandedIds] = useState<string[]>(defaultExpandedIds);
+  const [copyError, setCopyError] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [draftsFirst, setDraftsFirst] = useState(false);
+  const sortedItems = draftsFirst ? [...items].sort((a, b) => Number(b.status === 'pending') - Number(a.status === 'pending')) : items;
 
   const toggleRow = (id: string) => {
     if (allowMultiple) {
@@ -174,9 +71,16 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
     }
   };
 
-  const handleCopyEmail = (email: string, id: string, e: React.MouseEvent) => {
+  const handleCopyDetails = async (text: string, id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    copyToClipboard(email);
+    try {
+      await copyToClipboard(text);
+      setCopyError(false);
+    } catch {
+      setCopiedId(null);
+      setCopyError(true);
+      return;
+    }
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };
@@ -194,29 +98,23 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
         return (
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 text-[10px] font-mono border border-amber-500/20">
             <span className="w-1 h-1 rounded-full bg-amber-400" />
-            Черновик
+            Draft
           </span>
         );
-      case 'paused':
+      case 'deleted':
         return (
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-neutral-500/10 text-[#A1A1A1] text-[10px] font-mono border border-neutral-500/20">
             <span className="w-1 h-1 rounded-full bg-[#808080]" />
-            Paused
+            Deleted
           </span>
         );
-      case 'churned':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 text-[10px] font-mono border border-rose-500/20">
-            <span className="w-1 h-1 rounded-full bg-rose-400" />
-            Churned
-          </span>
-        );
+
     }
   };
 
   if (isLoading) {
     return (
-      <div className={cn('w-full rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] p-4 space-y-3', className)}>
+      <div className={cn('w-full rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] p-4 space-y-3' )}>
         {[1, 2, 3].map((n) => (
           <div key={n} className="h-12 rounded-lg bg-[#141414] animate-pulse" />
         ))}
@@ -225,28 +123,37 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
   }
 
   return (
-    <div className={cn('w-full rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] overflow-hidden select-none font-sans', className)}>
+    <div className={cn('w-full rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] overflow-hidden select-none font-sans' )}>
       {/* Desktop Table Header (hidden on mobile) */}
       <div className="activity-feed__table-header hidden md:flex border-b border-[#1F1F1F] text-[11px] font-mono text-[#6B6B6B] bg-[#141414]">
         {onToggleSelection && <span className="activity-feed__selection-spacer" />}
         <div className={cn('grid flex-1 grid-cols-12 gap-4 px-5 py-3', onToggleSelection && 'activity-feed__columns')}>
         <div className={cn('col-span-7', onToggleSelection && 'activity-feed__action-heading')}>Action</div>
-        <div className="col-span-2">Status</div>
+        <div className="col-span-2"><button type="button" className="activity-feed__sort focus-ring" onClick={() => setDraftsFirst(current => !current)} aria-pressed={draftsFirst} aria-label="Сначала черновики">Status</button></div>
         <div className="col-span-2">Date Added</div>
         <div className="col-span-1 text-right">Details</div>
         </div>
       </div>
 
-      {/* Row Items */}
+      {copyError && <p role="alert">Не удалось скопировать данные. Проверьте доступ к буферу обмена.</p>}
       <div className="divide-y divide-[#1F1F1F]">
-        {items.map((item) => {
+        {sortedItems.map((item) => {
           const isExpanded = expandedIds.includes(item.id);
+          const subtitle = Array.from(item.user.email);
+          const shortSubtitle = subtitle.length > 30 ? `${subtitle.slice(0, 30).join('').trimEnd()}...` : item.user.email;
+          const {fields, actions} = item.publication ?? item.draft ?? exampleDetails(item);
+          const commitUrl = item.publication && 'https://github.com/dudberoll/nailsprofy-site/commit/' + item.publication.commit;
+          const copyText = [item.publication ? (item.status === 'deleted' ? 'Удалено' : 'Опубликовано') : item.draft ? 'Локальный черновик' : 'Пример изменения', item.user.name, ...fields.map(([label, value]) => `${label}: ${value}`), ...actions.map(action => `- ${action}`), ...(commitUrl ? ['Commit: ' + item.publication?.commit, commitUrl] : [])].join('\n');
+
 
           return (
             <div key={item.id} className="transition-colors hover:bg-[#141414]/60">
               {/* Row Header Target */}
               <div className="flex items-center">
-              {onToggleSelection && <Checkbox className="activity-feed__checkbox" aria-label={`Выбрать ${item.user.name}`} checked={selectedIds.includes(item.id)} onCheckedChange={() => onToggleSelection(item.id)} />}
+              {onToggleSelection && (item.publication && !item.removable ? <span className="activity-feed__selection-spacer" /> : <Checkbox
+                className="activity-feed__checkbox"
+                disabled={selectionKind && (selectionKind === 'published') !== Boolean(item.publication)}
+                aria-label={item.publication ? `Выбрать для удаления с сайта: ${item.user.email}` : `Выбрать ${item.user.name}`} checked={selectedIds.includes(item.id)} onCheckedChange={() => onToggleSelection(item.id)} />)}
               <button
                 type="button"
                 onClick={() => toggleRow(item.id)}
@@ -265,12 +172,12 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
                     </motion.div>
 
                     <div className="w-7 h-7 rounded-full bg-[#141414] border border-[#1F1F1F] flex items-center justify-center text-[11px] font-medium text-[#FAFAFA] shrink-0">
-                      {item.user.name.slice(0, 2).toUpperCase()}
+                      {item.categoryInitial || item.user.name.slice(0, 1).toUpperCase()}
                     </div>
 
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-[#FAFAFA] truncate">{item.user.name}</p>
-                      <p className="text-[11px] text-[#6B6B6B] truncate font-mono">{item.user.email}</p>
+                      <p className="text-[11px] text-[#6B6B6B] truncate font-mono" title={item.user.email}>{shortSubtitle}</p>
                     </div>
                   </div>
 
@@ -291,7 +198,7 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
                 <div className="md:hidden flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-8 h-8 rounded-full bg-[#141414] border border-[#1F1F1F] flex items-center justify-center text-xs font-medium text-[#FAFAFA] shrink-0">
-                      {item.user.name.slice(0, 2).toUpperCase()}
+                      {item.categoryInitial || item.user.name.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
@@ -299,7 +206,7 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
                         {getStatusBadge(item.status)}
                       </div>
                       <div className="flex items-center gap-1.5 mt-0.5 text-[11px] font-mono text-[#6B6B6B]">
-                        <span className="truncate">{item.user.email}</span>
+                        <span className="truncate" title={item.user.email}>{shortSubtitle}</span>
                       </div>
                     </div>
                   </div>
@@ -326,96 +233,29 @@ export const ExpandableDataRow: React.FC<ExpandableDataRowProps> = ({
                     className="overflow-hidden bg-[#141414]/40 border-t border-[#1F1F1F]"
                   >
                     <div className="p-4 sm:p-5 sm:pl-12 space-y-5">
-                      {/* 3-Column Minimal Grid on Desktop, Clean Stack on Mobile */}
-                      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
-                        {/* Section 1: Account Specs (Clean Key-Value Pairs) */}
-                        <div className="md:col-span-5 space-y-3">
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B6B] block">
-                            Account Metadata
-                          </span>
-                          <div className="space-y-2 text-xs">
-                            <div className="flex items-center justify-between py-1 border-b border-[#1F1F1F]/60">
-                              <span className="text-[#6B6B6B]">Plan Tier</span>
-                              <span className="text-[#FAFAFA] font-medium">{item.metadata?.plan || 'Standard'}</span>
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
+                          <div className="md:col-span-5 space-y-3">
+                            <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B6B] block">Data</span>
+                            <div className="space-y-2 text-xs">
+                              {fields.map(([label, value], index) => (
+                                <div key={label} className="flex items-center justify-between gap-3 py-1 border-b border-[#1F1F1F]/60"><span className="text-[#6B6B6B]">{label}</span><span className={cn("text-right break-words min-w-0", index === 0 ? "text-[#FAFAFA] font-medium" : "text-[#A1A1A1]")}>{value}</span></div>
+                              ))}
                             </div>
-                            <div className="flex items-center justify-between py-1 border-b border-[#1F1F1F]/60">
-                              <span className="text-[#6B6B6B]">Location</span>
-                              <span className="text-[#A1A1A1]">{item.metadata?.location || 'Unknown'}</span>
+                          </div>
+                          <div className="md:col-span-4 space-y-3">
+                            <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B6B] block">Recent Activity</span>
+                            <div className="space-y-2.5">{actions.map(action => <div key={action} className="flex items-start gap-2.5 text-xs"><span className="w-1.5 h-1.5 rounded-full bg-[#6B6B6B] mt-1.5 shrink-0" /><p className="text-[#FAFAFA] text-[11px] leading-relaxed">{action}</p></div>)}</div>
+                          </div>
+                          <div className="md:col-span-3 flex flex-col justify-between space-y-4">
+                            <div className="space-y-2">
+                              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B6B] block">Actions</span>
+                              <button type="button" onClick={e => handleCopyDetails(copyText, item.id, e)} className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#141414] hover:bg-[#171717] border border-[#1F1F1F] text-xs text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-ring cursor-pointer"><span>Copy</span>{copiedId === item.id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3 text-[#6B6B6B]" />}</button>
+                              <button type="button" disabled={item.draft?.canOpen === false || !onRowAction} title={item.publication ? "Открыть изменение" : item.draft ? "Открыть материал" : "Открыть пример материала"} onClick={() => onRowAction?.('open', item)} className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#141414] border border-[#1F1F1F] text-xs text-[#A1A1A1] hover:text-[#FAFAFA] focus-ring disabled:cursor-not-allowed disabled:opacity-50"><span>{item.publication && item.status === 'deleted' ? 'Изменение' : ({ М: 'Profile', Б: 'Article', О: 'Review', П: 'Work' } as Record<string, string>)[item.categoryInitial || ''] || 'Profile'}</span><ArrowUpRight className="w-3 h-3" /></button>
                             </div>
-                            <div className="flex items-center justify-between py-1 border-b border-[#1F1F1F]/60">
-                              <span className="text-[#6B6B6B]">Payment Method</span>
-                              <span className="text-[#A1A1A1] font-mono text-[11px]">{item.metadata?.billingMethod || 'Card'}</span>
-                            </div>
-                            <div className="flex items-center justify-between py-1 border-b border-[#1F1F1F]/60">
-                              <span className="text-[#6B6B6B]">Last Active</span>
-                              <span className="text-[#A1A1A1] font-mono text-[11px]">{item.metadata?.lastActive || 'Recently'}</span>
-                            </div>
+                            <div className="text-[10px] font-mono text-[#6B6B6B] pt-2 border-t border-[#1F1F1F]/60">{item.publication ? <a className="activity-feed__commit" href={commitUrl} target="_blank" rel="noopener noreferrer" title={item.publication.commit}>Commit: {item.publication.commit.slice(0, 7)}</a> : item.draft ? "Сохранено в папке проекта" : "Commit: —"}</div>
                           </div>
                         </div>
 
-                        {/* Section 2: Recent Activity (Subtle Timeline) */}
-                        <div className="md:col-span-4 space-y-3">
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B6B] block">
-                            Recent Activity
-                          </span>
-                          <div className="space-y-2.5">
-                            {item.recentActivity?.map((act, i) => (
-                              <div key={i} className="flex items-start gap-2.5 text-xs">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#6B6B6B] mt-1.5 shrink-0" />
-                                <div className="min-w-0 space-y-0.5">
-                                  <p className="text-[#FAFAFA] text-[11px] leading-relaxed">{act.action}</p>
-                                  <span className="text-[10px] font-mono text-[#6B6B6B] block">{act.timestamp}</span>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Section 3: Actions & ID */}
-                        <div className="md:col-span-3 flex flex-col justify-between space-y-4">
-                          <div className="space-y-2">
-                            <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B6B] block">
-                              Actions
-                            </span>
-                            <div className="space-y-1.5">
-                              <button
-                                type="button"
-                                onClick={(e) => handleCopyEmail(item.user.email, item.id, e)}
-                                className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#141414] hover:bg-[#171717] border border-[#1F1F1F] text-xs text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-ring cursor-pointer"
-                              >
-                                <span>Copy Email</span>
-                                {copiedId === item.id ? (
-                                  <Check className="w-3 h-3 text-emerald-400" />
-                                ) : (
-                                  <Copy className="w-3 h-3 text-[#6B6B6B]" />
-                                )}
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => onRowAction?.('manage-billing', item)}
-                                className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#141414] hover:bg-[#171717] border border-[#1F1F1F] text-xs text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-ring cursor-pointer"
-                              >
-                                <span>Manage Billing</span>
-                                <CreditCard className="w-3 h-3 text-[#6B6B6B]" />
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => onRowAction?.('view-profile', item)}
-                                className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#141414] hover:bg-[#171717] border border-[#1F1F1F] text-xs text-[#A1A1A1] hover:text-[#FAFAFA] transition-colors focus-ring cursor-pointer"
-                              >
-                                <span>User Profile</span>
-                                <ArrowUpRight className="w-3 h-3 text-[#6B6B6B]" />
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="text-[10px] font-mono text-[#6B6B6B] pt-2 border-t border-[#1F1F1F]/60">
-                            Ref: {item.id}
-                          </div>
-                        </div>
-                      </div>
                     </div>
                   </motion.div>
                 )}

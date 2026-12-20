@@ -1,51 +1,6 @@
-.fox-icon {
-  --fox-copper: #ffc289;
-  --fox-rose: #ee9eaf;
-  --fox-lilac: #c3adeb;
-  --fox-surface: #141414;
-  --fox-cream: #ffe4cf;
-  --fox-feature: #281a2a;
-  display: block;
-  flex: none;
-  width: 120px;
-  aspect-ratio: 1;
-}
-
-.sidebar-demo .fox-icon svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.light .fox-icon {
-  --fox-copper: #a64d23;
-  --fox-rose: #a24863;
-  --fox-lilac: #815397;
-  --fox-surface: #f3f0ec;
-  --fox-cream: #fff7ed;
-  --fox-feature: #583544;
-}
-
-.fox-icon__fur {
-  fill: color-mix(in srgb, var(--fox-surface) 76%, var(--fox-copper));
-}
-
-.fox-icon__cream {
-  fill: color-mix(in srgb, var(--fox-surface) 57%, var(--fox-cream));
-}
-
-.fox-icon__inner-ear {
-  fill: color-mix(in srgb, var(--fox-feature) 72%, var(--fox-rose));
-  stroke-width: 1;
-}
-
-.fox-icon__features {
-  fill: var(--fox-feature);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .fox-icon__tail {
-    transform-origin: 100px 72px;
+    transform-origin: 99px 74px;
     animation: fox-tail-swish 6s ease-in-out infinite;
   }
 
@@ -54,8 +9,4 @@
     73% { transform: rotate(3deg); }
     78% { transform: rotate(-1deg); }
   }
-}
-
-@media (max-width: 600px) {
-  .fox-icon { width: 70px; }
 }

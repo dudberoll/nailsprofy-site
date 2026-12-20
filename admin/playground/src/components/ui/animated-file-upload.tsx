@@ -1,5 +1,6 @@
 'use client';
 
+import { photoTypes } from '../../../photo-policy.mjs';
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -184,7 +185,7 @@ export const AnimatedFileUpload: React.FC<AnimatedFileUploadProps> = ({
       incoming.forEach((file) => {
         const id = `${file.name}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
         const isOverSize = maxSize && file.size > maxSize;
-        const invalidType = !['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
+        const invalidType = !photoTypes.includes(file.type);
 
         if (isOverSize || invalidType) {
           validFiles.push({

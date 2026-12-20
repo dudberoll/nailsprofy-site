@@ -5,8 +5,3 @@
 .sidebar-demo .light .reviews-rating{color:#292521}.sidebar-demo .light .reviews-rating-trigger{background:#fffdfb;border-color:#cfc6bf;color:#292521}
 
 @media(max-width:600px){.reviews-page .master-dialog-header-edit{flex-wrap:wrap}.reviews-page .master-dialog-header-edit .master-floating-actions{margin-left:0}}
-
-.reviews-page .masters-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-.reviews-page .masters-grid .master-card{min-height:0}
-@media(max-width:950px){.reviews-page .masters-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.reviews-page .masters-grid{grid-template-columns:1fr}}

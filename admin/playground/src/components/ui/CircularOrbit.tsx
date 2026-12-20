@@ -1,9 +1,8 @@
 // Adapted from EasyUI Circular Orbit. See EASYUI-LICENSE.txt.
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { instaPhotos } from '../../portfolio-photos';
 import './CircularOrbit.css';
-
-const images = Object.values(import.meta.glob('../../../../../website/public/images/portfolio/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>).slice(0, 14);
 
 function OrbitTile({ src, index, total, rotation, radius }: { src: string; index: number; total: number; rotation: ReturnType<typeof useMotionValue<number>>; radius: number }) {
   const angle = useTransform(rotation, value => value + Math.PI * 2 * index / total);
@@ -18,7 +17,7 @@ function OrbitTile({ src, index, total, rotation, radius }: { src: string; index
   return <motion.div className="orbit-tile" aria-hidden="true" style={{ x, y, scale, opacity, rotate, zIndex, filter }}><img src={src} alt="" draggable={false} /></motion.div>;
 }
 
-export function CircularOrbit() {
+export function CircularOrbit({ images = instaPhotos, compact = false }: { images?: string[]; compact?: boolean }) {
   const area = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const rotation = useMotionValue(0);
@@ -37,6 +36,11 @@ export function CircularOrbit() {
     speed.set(next);
     rotation.set(rotation.get() + delta * next);
   });
-  const radius = Math.max(40, Math.min(270, width / 2 - 54));
-  return <section className="orbit-gallery" aria-label="Insta" onMouseEnter={() => targetSpeed.set(0)} onMouseLeave={() => targetSpeed.set(.00022)}><div className="orbit-area" ref={area}>{images.map((src, index) => <OrbitTile key={src} src={src} index={index} total={images.length} rotation={rotation} radius={radius} />)}<span className="orbit-title" aria-hidden="true">Insta</span></div></section>;
+  const radius = compact ? Math.max(0, width * .36) : Math.max(40, Math.min(270, width / 2 - 54));
+  return <section className={compact ? 'orbit-gallery orbit-gallery--compact' : 'orbit-gallery'} aria-hidden={compact || undefined} aria-label={compact ? undefined : 'Insta'} onMouseEnter={() => targetSpeed.set(0)} onMouseLeave={() => targetSpeed.set(.00022)}>
+    <div className="orbit-area" ref={area}>
+      {images.map((src, index) => <OrbitTile key={index} src={src} index={index} total={images.length} rotation={rotation} radius={radius} />)}
+      {!compact && <span className="orbit-title" aria-hidden="true">Insta</span>}
+    </div>
+  </section>;
 }

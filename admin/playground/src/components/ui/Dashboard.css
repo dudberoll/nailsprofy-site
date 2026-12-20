@@ -1,0 +1,169 @@
+.welcome {
+  margin: clamp(64px, 13vh, 130px) auto 0;
+  width: fit-content;
+  max-width: 100%;
+}
+.welcome-heading {
+  position: relative;
+  padding-left: 90px;
+}
+.welcome-copy {
+  min-width: 0;
+}
+.welcome-butterfly {
+  position: absolute;
+  right: calc(100% - 75px);
+  top: 0;
+}
+.butterfly-view [role='img'] {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  margin: auto;
+  user-select: none;
+  touch-action: manipulation;
+}
+.butterfly-view [role='img'] > div,
+.butterfly-view [role='img'] > div > div,
+.butterfly-view svg {
+  position: absolute;
+  inset: 0;
+}
+.butterfly-view svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.butterfly-view pre {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+}
+.butterfly-view pre[class*='left-1\/2'] {
+  left: 50%;
+}
+.butterfly-view pre[class*='left-0'] {
+  left: 0;
+}
+.sidebar-demo .butterfly-view svg {
+  width: 100%;
+  height: 100%;
+}
+.welcome-butterfly {
+  width: 150px;
+  flex: none;
+  transform: scaleX(-1);
+}
+.admin-content .welcome h1 {
+  font-size: clamp(36px, 4.2vw, 56px);
+  font-weight: 450;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  color: #f5f5f5;
+}
+.sidebar-demo .welcome-copy p {
+  margin: 14px 0 0;
+  color: #969696;
+  font-size: clamp(17px, 1.7vw, 22px);
+  font-weight: 300;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 64px;
+  max-width: 680px;
+}
+.sidebar-demo .quick-action {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  color: #f5f5f5;
+}
+.quick-action > div {
+  display: block;
+  width: 100%;
+}
+.quick-action > div > div {
+  position: relative;
+  overflow: hidden;
+  min-height: 110px;
+  padding: 20px;
+  border: 1px solid #292929;
+  border-radius: 12px;
+  background: #0e0e0e;
+}
+.quick-action > div > div:hover {
+  border-color: #505050;
+}
+.quick-action .relative {
+  position: relative;
+  z-index: 1;
+}
+.quick-action .absolute {
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  opacity: 0.2;
+}
+.quick-action .mt-4 {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #292929;
+  color: #a1a1a1;
+  font-size: 12px;
+}
+.quick-action .quick-dots {
+  position: absolute !important;
+  inset: -20px;
+  width: calc(100% + 40px) !important;
+  height: 110px !important;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.quick-dots canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: 1 !important;
+}
+.quick-title {
+  position: relative;
+  z-index: 1;
+  font-size: 15px;
+  font-weight: 500;
+}
+@media (max-width: 767px) {
+  .welcome {
+    translate: none !important;
+  }
+}
+@media (max-width: 800px) {
+  .welcome {
+    margin-top: 64px;
+  }
+}
+.light .admin-content .welcome h1 {
+  color: #25211f;
+}
+.sidebar-demo .light .welcome p {
+  color: #6b635d;
+}
+.sidebar-demo .light .quick-action {
+  color: #292521;
+}
+.light .quick-action > div > div {
+  background: #fffdfb;
+  border-color: #ded8d2;
+}
+.light .quick-action > div > div:hover {
+  border-color: #b6aaa1;
+}
+.light .quick-action .mt-4 {
+  border-color: #ded8d2;
+  color: #6b635d;
+}

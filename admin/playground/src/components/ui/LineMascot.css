@@ -1,0 +1,25 @@
+.line-mascot {
+  --rose: #f39dcb;
+  --lilac: #c9a8ef;
+  --blue: #a4d8f2;
+  display: block;
+  flex: none;
+  width: 120px;
+  aspect-ratio: 1;
+}
+
+.sidebar-demo .line-mascot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.light .line-mascot {
+  --rose: #a4437d;
+  --lilac: #7953a2;
+  --blue: #397696;
+}
+
+@media (max-width: 600px) {
+  .line-mascot { width: 70px; }
+}

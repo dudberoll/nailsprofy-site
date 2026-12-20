@@ -1,7 +1,9 @@
+import type { Release } from '../../drafts';
 import React, { useEffect, useRef, useState } from 'react';
 import { PanelLeft, Plus, X } from 'lucide-react';
 import { AIResponse, AIResponseContent } from './AIResponse';
-import { PromptInput, type PromptModel } from './PromptInput';
+import { PromptInput } from './PromptInput';
+import type { PromptModel } from './ModelPicker';
 import { ChatGPTConnection } from './ChatGPTConnection';
 import { CloudMascot } from './CloudMascot';
 import './AgentChat.css';
@@ -16,16 +18,28 @@ async function call(path: string, body: object = {}) {
   return data;
 }
 
-export function AgentChat({ active, theme }: { active: boolean; theme: 'dark' | 'light' }) {
+export function AgentChat({ active, theme, requestedThread, release }: { requestedThread?: string; release?: Release | null; active: boolean; theme: 'dark' | 'light' }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [models, setModels] = useState<Model[]>([]);
-  const [model, setModel] = useState(() => localStorage.getItem('nailsprofi-agent-model') || '');
+  const [model, setModel] = useState(() => { try { return localStorage.getItem('nailsprofi-agent-model') || ''; } catch { return ''; } });
+  const [efforts, setEfforts] = useState<Record<string, string>>(() => {
+    try { return JSON.parse(localStorage.getItem('nailsprofi-agent-efforts') || '{}') ?? {}; }
+    catch { return {}; }
+  });
+  const current = models.find(item => item.id === model);
+  const effort = current?.efforts.includes(efforts[model]) ? efforts[model] : current?.defaultEffort;
+  function changeEffort(value: string) {
+    const next = { ...efforts, [model]: value };
+    setEfforts(next);
+    try { localStorage.setItem('nailsprofi-agent-efforts', JSON.stringify(next)); } catch { /* Session only */ }
+  }
   const [sidebar, setSidebar] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
+  const [deploying, setDeploying] = useState(false);
   const scrollArea = useRef<HTMLDivElement>(null);
   const scope = theme === 'dark' ? 'agent-ui dark' : 'agent-ui';
   async function refreshThreads(next?: string) {
@@ -39,19 +53,41 @@ export function AgentChat({ active, theme }: { active: boolean; theme: 'dark' | 
     try {
       const result = await call('models');
       setModels(result.models);
-      setModel(previous => result.models.some((item: Model) => item.id === previous) ? previous : result.models.find((item: Model) => item.id === 'gpt-6.1-terra')?.id || result.models.find((item: Model) => item.isDefault)?.id || result.models[0]?.id || '');
+      setModel(previous => result.models.some((item: Model) => item.id === previous) ? previous : result.models.find((item: Model) => item.isDefault)?.id || result.models[0]?.id || '');
     } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось загрузить модели.'); }
   }
   useEffect(() => { if (active) { refreshThreads(); refreshModels(); } }, [active]);
-  useEffect(() => { if (model) localStorage.setItem('nailsprofi-agent-model', model); }, [model]);
+  useEffect(() => { try { if (model) localStorage.setItem('nailsprofi-agent-model', model); } catch { /* Keep selection in memory. */ } }, [model]);
   useEffect(() => { if (active && messages.length && scrollArea.current) scrollArea.current.scrollTop = scrollArea.current.scrollHeight; }, [active, messages]);
   async function openThread(id: string) {
     if (running) return;
     setRunning(true); setError('');
-    try { const result = await call('chat/read', { id }); setMessages(result.messages); setSelected(id); setSidebar(false); }
+    try { const result = await call('chat/read', { id }); setMessages(result.messages); setDeploying(result.deploying); setSelected(id); setSidebar(false); }
     catch (e) { setError(e instanceof Error ? e.message : 'Не удалось открыть чат.'); }
     finally { setRunning(false); }
   }
+  useEffect(() => {
+    if (active && requestedThread) void openThread(requestedThread);
+  }, [active, requestedThread]);
+  useEffect(() => {
+    if (!active || !selected || !deploying) return;
+    let stopped = false;
+    let timer: number;
+    async function refresh() {
+      try {
+        const data = await call('chat/read', { id: selected });
+        if (stopped) return;
+        setMessages(data.messages);
+        setDeploying(data.deploying);
+        if (!data.deploying) return;
+      } catch {
+        if (stopped) return;
+      }
+      timer = window.setTimeout(refresh, 2000);
+    }
+    void refresh();
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [active, selected, deploying]);
   async function send(prompt: string, files: File[]) {
     if (running || (!prompt.trim() && !files.length)) return;
     const images = await Promise.all(files.map(file => new Promise<string>((resolve, reject) => {
@@ -64,7 +100,7 @@ export function AgentChat({ active, theme }: { active: boolean; theme: 'dark' | 
     setMessages(previous => [...previous, { role: 'user', text: prompt, images }, { role: 'assistant', text: '' }]);
     let accepted = false;
     try {
-      const started = await call('chat', { id: selected, prompt, model, images });
+      const started = await call('chat', { id: selected, prompt, model, effort, images });
       accepted = true;
       setSelected(started.id);
       for (;;) {
@@ -83,7 +119,7 @@ export function AgentChat({ active, theme }: { active: boolean; theme: 'dark' | 
       setMessages(previous => previous.map((item, i) => i === previous.length - 1 ? { ...item, error: e instanceof Error ? e.message : 'Ошибка связи.' } : item));
     } finally { setRunning(false); }
   }
-  function newChat() { setSelected(null); setMessages([]); setError(''); setSidebar(false); }
+  function newChat() { setDeploying(false); setSelected(null); setMessages([]); setError(''); setSidebar(false); }
   return <section className={`${scope} agent-demo`} aria-labelledby="agent-title" hidden={!active}>
     {sidebar && <aside className="agent-sidebar" aria-label="История чатов">
       <div className="agent-sidebar__header"><strong>Чаты</strong><button className="agent-icon" type="button" aria-label="Закрыть список чатов" onClick={() => setSidebar(false)}><X /></button></div>
@@ -96,7 +132,7 @@ export function AgentChat({ active, theme }: { active: boolean; theme: 'dark' | 
       <div className="agent-demo__history" ref={scrollArea}>
         <div className="agent-conversation">
           {error && <p className="agent-error" role="alert">{error}</p>}
-          {!messages.length && (
+          {!messages.length && !deploying && (
             <div className="agent-demo__empty">
               <CloudMascot />
               <h2>Чем займёмся?</h2>
@@ -104,10 +140,11 @@ export function AgentChat({ active, theme }: { active: boolean; theme: 'dark' | 
             </div>
           )}
           {messages.map((item, index) => item.role === 'user' ? <div className="agent-demo__user" key={index}><div className="agent-demo__message">{item.images?.length ? <div className="agent-message-images">{item.images.map((src, i) => <img key={i} src={src} alt={`Прикреплённое фото ${i + 1}`} />)}</div> : null}{item.text && <span>{item.text}</span>}</div></div> : <div className="agent-demo__turn" key={index} aria-label="Ответ агента">{item.error ? <p className="agent-error" role="alert">{item.error}</p> : item.text ? <AIResponse content={item.text} status="complete" modelName="" className="agent-response"><AIResponseContent /></AIResponse> : <p className="agent-thinking">Думаю…</p>}</div>)}
+          {selected === release?.threadId && <p className="agent-thinking" role="status">{release.message}</p>}
           <span className="agent-demo__live" role="status">{running ? 'Загрузка или ответ агента' : ''}</span>
         </div>
       </div>
-      <div className="agent-demo__composer"><PromptInput className="agent-prompt" onSend={({ text, files }) => send(text, files)} streaming={false} disabled={running || !model} allowAttachments dropOnPage={active} maxFiles={20} maxFileSizeMB={20} accept="image/jpeg,image/png,image/webp" models={models} model={model} onModelChange={setModel} hint={false} placeholder="Спроси что угодно…" /><p>{models.length ? 'Агент работает в режиме чтения. Публикация пока не подключена.' : <>Модели недоступны. <button type="button" onClick={refreshModels}>Обновить список</button></>}</p></div>
+      <div className="agent-demo__composer"><PromptInput className="agent-prompt" onSend={({ text, files }) => send(text, files)} streaming={false} disabled={running || deploying || !model} allowAttachments dropOnPage={active} maxFiles={20} maxFileSizeMB={20} accept="image/jpeg,image/png,image/webp" models={models} model={model} onModelChange={setModel} effort={effort} onEffortChange={changeEffort} hint={false} placeholder="Спроси что угодно…" /><p>{models.length ? deploying ? 'Идёт публикация. Чат обновляется автоматически.' : 'Для публикации выберите черновики на главной и нажмите Deploy.' : <>Модели недоступны. <button type="button" onClick={refreshModels}>Обновить список</button></>}</p></div>
     </div>
   </section>;
 }

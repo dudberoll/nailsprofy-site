@@ -1,0 +1,139 @@
+.photo-preview {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+.photo-preview img {
+  display: block;
+  width: min(100%, 360px);
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #0e0e0e;
+}
+.photo-preview-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sidebar-demo .photo-preview-actions button {
+  padding: 10px 18px;
+  border: 1px solid #555;
+  border-radius: 999px;
+  color: #fafafa;
+  font-size: 14px;
+}
+.sidebar-demo .photo-preview-actions button:hover {
+  background: #333;
+}
+.sidebar-demo .photo-preview-actions button:first-child {
+  background: #f5f5f5;
+  color: #161616;
+  border-color: #f5f5f5;
+}
+.sidebar-demo .photo-preview-actions button:first-child:hover {
+  background: #dedede;
+}
+
+.photo-crop {
+  width: min(100%, 420px);
+  display: grid;
+  gap: 14px;
+}
+.sidebar-demo .photo-crop p {
+  margin: 0;
+  color: #bdbdbd;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.photo-crop-stage {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #090909;
+  border-radius: 12px;
+  touch-action: none;
+  cursor: grab;
+}
+.photo-crop-stage:active {
+  cursor: grabbing;
+}
+.photo-crop-stage img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-height: none;
+  max-width: none;
+  object-fit: fill;
+  border-radius: 0;
+  user-select: none;
+  pointer-events: none;
+}
+.photo-crop-mask {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 800px #0009;
+  pointer-events: none;
+}
+.photo-crop-zoom {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  color: #e8e8e8;
+  font-size: 14px;
+}
+.photo-crop-zoom input {
+  width: 100%;
+  accent-color: #eee;
+}
+.sidebar-demo .photo-preview-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sidebar-demo .light .photo-preview-actions button:first-child {
+  background: #292521;
+  border-color: #292521;
+  color: #fffdfb;
+}
+.sidebar-demo .light .photo-preview-actions button:first-child:hover {
+  background: #51443e;
+}
+.sidebar-demo .light .photo-crop p {
+  color: #655d57;
+}
+.sidebar-demo .light .photo-preview-actions button {
+  border-color: #c8beb6;
+  color: #292521;
+}
+.sidebar-demo .light .photo-preview-actions button:hover {
+  background: #e9e2dd;
+}
+.light .photo-crop-zoom {
+  color: #49433e;
+}
+.light .photo-crop-zoom input {
+  accent-color: #55443c;
+}
+.light .photo-upload [role='button'] {
+  background: #fffdfb !important;
+  border-color: #bdb2aa !important;
+}
+.light .photo-upload [role='button'] p:first-child {
+  color: #292521;
+}
+.light .photo-upload [role='button'] p:not(:first-child),
+.light .photo-upload [role='button'] p span {
+  color: #716861;
+}
+.light .photo-upload [role='button'] > div:first-child {
+  background: #f3eeea;
+  border-color: #ded8d2;
+  color: #716861;
+}

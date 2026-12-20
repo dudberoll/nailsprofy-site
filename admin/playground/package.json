@@ -20,6 +20,7 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit --module esnext --target es2023 --moduleResolution bundler --allowJs --jsx react-jsx --skipLibCheck --types vite/client src/home-demo.tsx",
     "build": "vite build"
   }
 }

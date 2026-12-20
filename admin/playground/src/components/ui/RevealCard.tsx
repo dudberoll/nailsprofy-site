@@ -7,16 +7,15 @@ import { cn } from '../../lib/utils';
 export interface RevealCardProps {
   children: React.ReactNode;
   revealContent?: React.ReactNode;
-  maxTilt?: number;
-  className?: string;
+  variant?: 'default' | 'catalog' | 'article' | 'telemetry';
 }
 
 export const RevealCard: React.FC<RevealCardProps> = ({
   children,
   revealContent,
-  maxTilt = 12,
-  className,
+  variant = 'default',
 }) => {
+  const maxTilt = variant === 'catalog' || variant === 'article' ? 6 : 12;
   const reduceMotion = useReducedMotion();
   const cardRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
@@ -67,7 +66,9 @@ export const RevealCard: React.FC<RevealCardProps> = ({
         }}
         className={cn(
           'relative rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] p-6 transition-colors duration-200 hover:border-[#4A4A4A] overflow-hidden',
-          className
+          variant === 'catalog' && 'master-card',
+          variant === 'article' && 'master-card blog-editor__card',
+          variant === 'telemetry' && 'max-w-sm w-full p-6 bg-dark border border-dark'
         )}
       >
         {/* Subtle dynamic glare overlay */}

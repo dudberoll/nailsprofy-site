@@ -64,6 +64,7 @@
     justify-self: center;
     max-width: 100%;
   }
+  .island-navigation .island-nav { max-width: 100%; }
 
   .sidebar-demo .island-mark {
     width: 36px;
@@ -71,9 +72,18 @@
   }
 }
 
-@media (max-width: 350px) {
+@media (max-width: 470px) {
+  .island-navigation .island-nav { gap: 0; padding-inline: 4px; }
   .sidebar-demo .island-navigation .island-nav button {
-    padding-inline: 6px;
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .sidebar-demo .island-navigation .island-nav button {
+    padding-inline: 3px;
+    font-size: 12px;
   }
 }
 

@@ -15,7 +15,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
+import { ModelPicker, type PromptModel } from "./ModelPicker";
 import "./PromptInput.css";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "framer-motion";
 
@@ -26,7 +26,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } fr
 /*  • Auto-growing textarea that glides open and glides shut after sending     */
 /*  • Send button morphs into a Stop button while the reply streams            */
 /*  • Attachments: button, drag & drop, paste · chips with previews + limits   */
-/*  • Model picker (accessible listbox, flips up/down, typeahead)              */
+/*  • Model picker (model and reasoning effort)              */
 /*  • Enter / ⇧Enter / ⌘↵ / Esc-to-stop · ↑ recalls your last prompts          */
 /*  • IME-safe, iOS-zoom-safe, safe-area aware, light + dark                   */
 /*                                                                             */
@@ -36,14 +36,6 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } fr
 /* ========================================================================== */
 /*  Types                                                                     */
 /* ========================================================================== */
-
-export interface PromptModel {
-  id: string;
-  name: string;
-  description?: string;
-  /** Small pill, e.g. "Fast" or "Reasoning" */
-  badge?: string;
-}
 
 export interface PromptAttachment {
   id: string;
@@ -81,6 +73,8 @@ export interface PromptInputProps {
   /** Controlled model id */
   model?: string;
   defaultModel?: string;
+  effort?: string;
+  onEffortChange?: (effort: string) => void;
   onModelChange?: (id: string) => void;
 
   placeholder?: string;
@@ -118,12 +112,6 @@ export interface PromptInputProps {
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
-
-const DEFAULT_MODELS: PromptModel[] = [
-  { id: "fast", name: "Fast", description: "Quick answers for everyday questions", badge: "Fast" },
-  { id: "balanced", name: "Balanced", description: "Great quality at a good speed" },
-  { id: "reasoning", name: "Reasoning", description: "Thinks longer for hard problems", badge: "Deep" },
-];
 
 function formatBytes(n: number) {
   if (n < 1024) return `${n} B`;
@@ -182,207 +170,6 @@ const softBtn =
   "text-neutral-500 transition-[color,background-color,transform] duration-150 active:scale-[0.94] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)]:hover:bg-black/[0.05] [@media(hover:hover)]:hover:text-neutral-900 dark:[@media(hover:hover)]:hover:bg-white/[0.07] dark:[@media(hover:hover)]:hover:text-neutral-100";
 
 /* ========================================================================== */
-/*  Model picker                                                              */
-/* ========================================================================== */
-
-function ModelPicker({
-  models,
-  value,
-  onChange,
-  disabled,
-}: {
-  models: PromptModel[];
-  value: string;
-  onChange: (id: string) => void;
-  disabled?: boolean;
-}) {
-  const reduce = useReducedMotion();
-  const uid = useId();
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const typed = useRef({ s: "", t: undefined as ReturnType<typeof setTimeout> | undefined });
-  const [open, setOpen] = useState(false);
-  const [dropUp, setDropUp] = useState(true);
-  const [pos, setPos] = useState<{ left: number; width: number; maxHeight: number; top?: number; bottom?: number }>({
-    left: 0,
-    width: 320,
-    maxHeight: 360,
-    top: 0,
-  });
-  const selected = Math.max(0, models.findIndex((m) => m.id === value));
-  const [active, setActive] = useState(selected);
-  const current = models[selected];
-
-  // Keep the portal-rendered list inside the viewport: cap its width, nudge it
-  // horizontally when the button is near an edge, and flip/scroll on short screens.
-  const place = useCallback(() => {
-    const r = btnRef.current?.getBoundingClientRect();
-    if (!r) return;
-    const margin = 8;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const width = Math.min(320, vw - margin * 2);
-    const left = Math.min(Math.max(margin, r.left), Math.max(margin, vw - width - margin));
-    const below = vh - r.bottom - margin * 2;
-    const above = r.top - margin * 2;
-    const up = !(below >= 300 || below > above);
-    setDropUp(up);
-    setPos(
-      up
-        ? { left, width, maxHeight: Math.max(120, Math.min(360, above)), bottom: vh - r.top + margin }
-        : { left, width, maxHeight: Math.max(120, Math.min(360, below)), top: r.bottom + margin },
-    );
-  }, []);
-
-  const show = () => {
-    place();
-    setActive(selected);
-    setOpen(true);
-    requestAnimationFrame(() => listRef.current?.focus({ preventScroll: true }));
-  };
-  const hide = (refocus = true) => {
-    setOpen(false);
-    if (refocus) btnRef.current?.focus({ preventScroll: true });
-  };
-  const choose = (i: number) => {
-    onChange(models[i].id);
-    hide();
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    const down = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (!wrapRef.current?.contains(target) && !listRef.current?.contains(target)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", down);
-    return () => document.removeEventListener("pointerdown", down);
-  }, [open]);
-  useEffect(() => {
-    if (!open) return;
-    const onReflow = () => place();
-    window.addEventListener("resize", onReflow);
-    window.addEventListener("scroll", onReflow, true);
-    return () => {
-      window.removeEventListener("resize", onReflow);
-      window.removeEventListener("scroll", onReflow, true);
-    };
-  }, [open, place]);
-  useEffect(() => () => clearTimeout(typed.current.t), []);
-
-  const onListKey = (e: KeyboardEvent) => {
-    const n = models.length;
-    if (e.key === "ArrowDown") setActive((a) => (a + 1) % n);
-    else if (e.key === "ArrowUp") setActive((a) => (a - 1 + n) % n);
-    else if (e.key === "Home") setActive(0);
-    else if (e.key === "End") setActive(n - 1);
-    else if (e.key === "Enter" || e.key === " ") choose(active);
-    else if (e.key === "Escape") hide();
-    else if (e.key === "Tab") hide(false);
-    else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey) {
-      // typeahead
-      clearTimeout(typed.current.t);
-      typed.current.s += e.key.toLowerCase();
-      typed.current.t = setTimeout(() => (typed.current.s = ""), 600);
-      const hit = models.findIndex((m) => m.name.toLowerCase().startsWith(typed.current.s));
-      if (hit >= 0) setActive(hit);
-      return;
-    } else return;
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-  return (
-    <div ref={wrapRef} className="relative">
-      <button
-        ref={btnRef}
-        type="button"
-        disabled={disabled}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={`${uid}-list`}
-        aria-label={`Модель: ${current?.name}. Выбрать модель`}
-        onClick={() => (open ? hide(false) : show())}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-            e.preventDefault();
-            show();
-          }
-        }}
-        className={`inline-flex h-10 items-center gap-1.5 rounded-xl pl-3 pr-2 text-[13px] font-medium sm:h-9 ${softBtn} ${focusRing} disabled:pointer-events-none disabled:opacity-40`}
-      >
-        <span className="max-w-[9.5rem] truncate">{current?.name}</span>
-        <Ico d={P.chevron} className={cx("h-3.5 w-3.5 transition-transform duration-200", open && "rotate-180")} sw={2} />
-      </button>
-
-      {typeof document !== "undefined" &&
-        createPortal(
-          <AnimatePresence>
-            {open && (
-              <motion.div
-                ref={listRef}
-                id={`${uid}-list`}
-                role="listbox"
-                tabIndex={-1}
-                aria-label="Модели"
-                aria-activedescendant={`${uid}-${active}`}
-                onKeyDown={onListKey}
-                initial={{ opacity: 0, scale: reduce ? 1 : 0.96, y: reduce ? 0 : dropUp ? 6 : -6 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: reduce ? 1 : 0.97, transition: { duration: 0.12 } }}
-                transition={{ duration: 0.16, ease: EASE_OUT }}
-                style={{
-                  position: "fixed",
-                  left: pos.left,
-                  top: pos.top,
-                  bottom: pos.bottom,
-                  width: pos.width,
-                  maxHeight: pos.maxHeight,
-                  transformOrigin: dropUp ? "bottom left" : "top left",
-                }}
-                className="z-[100] overflow-y-auto overscroll-contain rounded-2xl bg-white p-1.5 shadow-xl outline-none ring-1 ring-black/[0.08] dark:bg-[#161617] dark:ring-white/[0.1]"
-              >
-            {models.map((m, i) => {
-              const on = i === selected;
-              return (
-                <div
-                  key={m.id}
-                  id={`${uid}-${i}`}
-                  role="option"
-                  aria-selected={on}
-                  onPointerEnter={() => setActive(i)}
-                  onClick={() => choose(i)}
-                  className={cx(
-                    "flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl px-3 py-2 transition-colors duration-100",
-                    i === active && "bg-black/[0.05] dark:bg-white/[0.07]",
-                  )}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
-                      <span className="truncate text-[13.5px] font-medium text-neutral-900 dark:text-neutral-100">{m.name}</span>
-                      {m.badge && (
-                        <span className="rounded-full bg-black/[0.06] px-1.5 py-px text-[10.5px] font-medium text-neutral-500 dark:bg-white/[0.08]">
-                          {m.badge}
-                        </span>
-                      )}
-                    </span>
-                    {m.description && <span className="mt-0.5 block text-[12px] leading-snug text-neutral-500">{m.description}</span>}
-                  </span>
-                  {on && <Ico d={P.check} className="h-4 w-4 shrink-0 text-neutral-900 dark:text-neutral-100" sw={2.2} />}
-                </div>
-              );
-            })}
-              </motion.div>
-            )}
-          </AnimatePresence>,
-          document.body,
-        )}
-    </div>
-  );
-}
-
-/* ========================================================================== */
 /*  PromptInput                                                               */
 /* ========================================================================== */
 
@@ -395,10 +182,10 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
     onSend,
     streaming = false,
     onStop,
-    models = DEFAULT_MODELS,
+    models = [],
     model,
     defaultModel,
-    onModelChange,
+    onModelChange, effort, onEffortChange,
     placeholder = "Message the assistant…",
     maxLength = 8000,
     maxHeight = 224,
@@ -829,7 +616,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
                   aria-label="Прикрепить фото"
                   title="Прикрепить фото"
                   onClick={() => fileInput.current?.click()}
-                  className={`grid h-10 w-10 place-items-center rounded-xl sm:h-9 sm:w-9 ${softBtn} ${focusRing} disabled:pointer-events-none disabled:opacity-40`}
+                  className={`prompt-attach grid h-10 w-10 place-items-center rounded-xl sm:h-9 sm:w-9 ${softBtn} ${focusRing} disabled:pointer-events-none disabled:opacity-40`}
                 >
                   <Ico d={P.clip} />
                 </button>
@@ -838,7 +625,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
             {models.length > 0 && (
               <ModelPicker
                 models={models}
-                value={activeModelId}
+                value={activeModelId} effort={effort} onEffortChange={onEffortChange}
                 disabled={disabled}
                 onChange={(id) => {
                   setModelId(id);

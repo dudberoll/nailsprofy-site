@@ -1,18 +1,8 @@
+import { blogCategories, type BlogArticle, type BlogCategorySlug } from "./blog-shared";
+export * from "./blog-shared";
 import articles from "./blogArticles.json";
 
 export const POSTS_PER_PAGE = 24;
-
-export const blogCategories = [
-	{ slug: "all", label: "Все" },
-	{ slug: "sovety", label: "Советы" },
-	{ slug: "manikyur", label: "Маникюр" },
-	{ slug: "pedikyur", label: "Педикюр" },
-	{ slug: "volosy", label: "Волосы" },
-	{ slug: "brovi", label: "Брови" },
-] as const;
-
-export type BlogCategorySlug = (typeof blogCategories)[number]["slug"];
-export type BlogCategory = Exclude<(typeof blogCategories)[number]["label"], "Все">;
 
 export const blogCardImages = [
 	"/images/blog/nude-manicure.webp",
@@ -20,20 +10,6 @@ export const blogCardImages = [
 	"/images/blog/french-manicure.webp",
 	"/images/blog/nail-inspiration.webp",
 ];
-
-export type BlogArticle = {
-	id: string;
-	wp_id: number;
-	slug: string;
-	url: string;
-	date: string;
-	category: BlogCategory;
-	title: string;
-	text: string;
-	readingTime: string;
-	body: string[];
-	tips: string[];
-};
 
 export const blogArticles = (articles as BlogArticle[])
 	.filter((article) => article.slug && article.title && article.body.length)
@@ -61,14 +37,6 @@ export function categoryLabel(category: BlogCategorySlug) {
 
 export function articlePath(article: Pick<BlogArticle, "slug">) {
 	return `/blog/${article.slug}/`;
-}
-
-export function formatBlogDate(date: string) {
-	return new Intl.DateTimeFormat("ru-RU", {
-		day: "2-digit",
-		month: "2-digit",
-		year: "numeric",
-	}).format(new Date(`${date.replace(" ", "T")}Z`));
 }
 
 export function blogPageArticles(page: number) {

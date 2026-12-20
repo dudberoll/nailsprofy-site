@@ -3,3 +3,6 @@
 .orbit-tile { position: absolute; top: 50%; left: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; overflow: hidden; border-radius: 6px; box-shadow: 0 12px 40px #0000001a; pointer-events: none; }
 .orbit-tile img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
 .orbit-title { position: absolute; z-index: 120; font-size: clamp(48px, 10vw, 96px); font-weight: 400; line-height: 1; letter-spacing: -.065em; user-select: none; pointer-events: none; }
+.orbit-gallery--compact { flex: none; width: clamp(76px, 12vw, 116px); min-height: 0; }
+.orbit-gallery--compact .orbit-area { width: 100%; }
+.orbit-gallery--compact .orbit-tile { width: 28%; height: 28%; margin: -14% 0 0 -14%; border-radius: 4px; box-shadow: none; }

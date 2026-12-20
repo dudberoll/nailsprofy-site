@@ -1,50 +1,37 @@
-import React, { useId } from 'react';
+import React from 'react';
+import { LineMascot } from './LineMascot';
 import './FoxIcon.css';
 
 export function FoxIcon() {
-  const outline = useId();
-
   return (
-    <span className="fox-icon" aria-hidden="true">
-      <svg viewBox="0 0 116 112" fill="none" focusable="false">
-        <defs>
-          <linearGradient id={outline} x1="19" y1="19" x2="106" y2="96" gradientUnits="userSpaceOnUse">
-            <stop stopColor="var(--fox-copper)" />
-            <stop offset=".62" stopColor="var(--fox-rose)" />
-            <stop offset="1" stopColor="var(--fox-lilac)" />
-          </linearGradient>
-        </defs>
-
-        <g stroke={`url(#${outline})`} strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
-          <path className="fox-icon__fur" d="M39 60c10-13 24-19 39-17 13 2 24 11 27 22 4 13-3 22-15 25-11 3-29 1-43-2H25c-3 0-4-2-3-4 1-3 5-5 10-5l12-2Z" />
-          <path strokeWidth=".85" opacity=".75" d="M59 53c9-5 20-6 29 0m3 4c5 4 7 10 7 15M29 83c0 1 0 2-1 3m-3-2v2" />
-          <path className="fox-icon__fur" d="M48 63c-1 7-3 12-9 15l-16 3c-5 1-9 4-8 7 0 2 2 3 5 3h27c5 0 10-2 13-6" />
-          <path strokeWidth=".85" opacity=".8" d="M19 88v2m4-3-1 3m9-4 9-1m13-10q-2 5-6 7" />
-
-          <g className="fox-icon__tail">
-            <path className="fox-icon__fur" d="M99 65c8 4 12 12 10 19-2 9-10 14-21 16-12 2-26 0-38-4-5-2-9-5-11-9 8 2 16 0 23-2 9-3 16-3 23-4 9-2 14-7 14-16Z" />
-            <path className="fox-icon__cream" d="M39 87c8 2 16 0 23-2l-2 3 4 2-2 2 5 4-1 4c-6-1-11-2-16-4-5-2-9-5-11-9Z" />
-            <path strokeWidth=".85" opacity=".72" d="M70 90c9-2 16-2 23-5 5-2 8-6 9-10M74 95c10 1 19-1 25-5m-47 2q4 2 8 2" />
-          </g>
-
-          <path className="fox-icon__fur" d="M23 36c-4-8-5-18-3-25 9 3 16 10 21 17 3-1 7-1 11 0 4-8 10-14 17-17 2 9 0 19-4 26 3 5 4 10 8 14l-6 1 3 4-6 1c-5 8-14 12-23 11-7-1-12-5-18-7l-11-4c-3-1-4-3-2-5 4-3 11-5 14-11Z" />
-          <path className="fox-icon__inner-ear" d="M24 29c-1-4-2-9-1-13 6 3 11 8 14 13q-7-2-13 0Zm32 1c3-6 6-11 10-14 0 6-1 12-3 17q-3-2-7-3Z" />
-          <path className="fox-icon__cream" d="M12 55c6 0 12-1 17-4 4-3 7-6 11-6 5 0 7 6 12 8 4 2 9 2 14 1l-2 3c-5 8-14 12-23 11-7-1-12-5-18-7l-11-4c-2-1-2-2 0-2Z" />
-          <path strokeWidth=".82" opacity=".7" d="M27 35q3-3 7-3m9 0q4-2 8-1m7 7q2 0 5 2M38 58q4 3 9 3m2 2q5 0 9-3M31 28l-4-7m31 7 4-5" />
-
-          <g className="fox-icon__features" strokeWidth=".95">
-            <path d="M24 42q3-3 6-1-1 3-4 3Z" />
-            <path d="M40 41q5-4 10 0-2 4-6 4-3 0-4-4Z" />
-            <path d="M9.8 52c1.1-.7 3.2-.5 4.4.2.8.4.9 1.2.4 1.8l-1.4 1.8c-.5.6-1.2.6-1.8.2l-1.6-1c-1-.6-1.1-2.3 0-3Z" />
-          </g>
-          <g fill="#fff6e8" stroke="none">
-            <circle cx="26" cy="41.9" r=".75" />
-            <circle cx="43.4" cy="40.9" r="1" />
-          </g>
-          <path strokeWidth=".92" d="M14 56q5 3 10 1.5m17-21q3.8-2 7.3-.6" />
-          <path strokeWidth=".85" opacity=".8" d="M25 54h.3m3-1.1h.3m-.9 3.1h.3" />
+    <LineMascot className="fox-icon">
+      <path stroke="none" d="M71 43C83 42 94 47 100 54C100 77 88 76 63 79L48 83Q70 75 81 62L77 60L80 56L72 48Z" />
+      <path fill="none" d="M71 43C83 42 94 47 100 54" />
+      <path fill="none" strokeWidth=".95" opacity=".72" d="M72 47Q91 45 99 59M81 51Q89 52 93 56M80 66L77 70" />
+      <path d="M26 80Q27 85 19 88C9 90 10 98 18 98H42M30 98Q25 95 31 90" />
+      <path fill="none" strokeWidth=".9" d="M17 97Q16 94 19 93M21 98Q20 95 23 94" />
+      <g transform="rotate(-8 44 58)">
+        <path d="M17 51Q10 35 15 14Q28 17 39 33Q45 32 51 33Q64 17 77 15Q81 36 73 52L81 61L75 62L79 67Q45 100 8 67L13 64L7 61Z" />
+        <g fill="none" strokeWidth=".95" opacity=".8">
+          <path d="M20 46Q15 34 18 20Q27 25 34 36Q25 37 20 46ZM57 36Q64 26 74 21Q76 34 70 46Q65 38 57 36Z" />
+          <path d="M20 27L23 38M23 30L26 36M71 27L68 38M67 31L65 36" />
+          <path d="M10 60C26 53 35 59 44 65Q59 52 78 59M16 66Q24 73 34 75M59 73Q67 70 72 65" />
+          <path d="M39 38Q44 37 49 38M42 41H46M21 63L23 64M26 64L28 65M60 65L62 64M65 64L67 63" />
         </g>
-      </svg>
-    </span>
+        <path fill="none" strokeWidth="1.65" d="M21 50Q27 57 34 51M54 51Q61 57 67 50" />
+        <path d="M40 64Q44 62 48 64Q48 67 44 69Q40 67 40 64Z" />
+        <path fill="none" strokeWidth="1" d="M44 69Q41 73 38 71M44 69Q47 73 50 71" />
+      </g>
+      <g className="fox-icon__tail">
+        <path d="M100 54C128 71 116 108 75 107Q49 107 28 85Q42 88 62 80C81 73 100 84 100 54Z" />
+        <g fill="none" strokeWidth="1" opacity=".84">
+          <path d="M62 80L55 88L65 86L59 94L70 94L65 100L75 107" />
+          <path d="M68 84C83 81 101 86 104 66M73 89Q98 90 106 77M74 101Q102 102 109 83M40 90Q48 95 55 96" />
+          <circle cx="78" cy="95" r="2" />
+          <circle cx="85" cy="94" r="1.15" />
+          <circle cx="91" cy="93" r=".7" />
+        </g>
+      </g>
+    </LineMascot>
   );
 }

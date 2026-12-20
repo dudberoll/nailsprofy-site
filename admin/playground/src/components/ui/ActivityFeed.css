@@ -50,3 +50,27 @@
   .activity-feed__action-heading { padding-left: 18px; }
 }
 @media (max-width: 500px) { .activity-feed__toolbar { justify-content: flex-start; } .activity-feed__actions { margin-left: auto; } }
+.activity-feed__table-header .activity-feed__sort { color: inherit; background: transparent; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; }
+
+.activity-feed__preview { margin: 0 0 12px; font-size: 13px; }
+.activity-feed__preview a { color: inherit; text-underline-offset: 3px; }
+
+.activity-feed__commit {
+  color: #b7b3c9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
+}
+.light .activity-feed__commit { color: #564976; }
+.activity-feed__commit:hover { color: var(--lilac, #c78cdd); }
+
+.activity-feed__removals {
+  display: grid;
+  gap: 6px;
+  max-height: 30vh;
+  overflow: auto;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.activity-feed__checkbox:disabled { opacity: .35; cursor: not-allowed; }

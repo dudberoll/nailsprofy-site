@@ -1,0 +1,127 @@
+.masters-page {
+  max-width: 1100px;
+  margin: 48px auto;
+}
+.masters-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.masters-title {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.admin-content .masters-title h1 {
+  font-size: 38px;
+  font-weight: 450;
+  letter-spacing: -0.04em;
+}
+.sidebar-demo .masters-heading p {
+  margin: 8px 0 0;
+  color: #969696;
+  font-size: 14px;
+}
+.sidebar-demo .masters-add {
+  border: 1px solid #444;
+  background: #f5f5f5;
+  color: #161616;
+  border-radius: 999px;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sidebar-demo .masters-add:hover {
+  background: #dedede;
+}
+.sidebar-demo .masters-hint {
+  margin: 20px 0 0;
+  color: #aaa;
+  font-size: 13px;
+}
+
+.masters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.4vw, 1.25rem);
+  margin-top: 32px;
+}
+.masters-grid > div {
+  height: 100%;
+}
+@media (max-width: 950px) {
+  .masters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .masters-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .masters-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 600px) {
+  .masters-title {
+    gap: 12px;
+  }
+}
+.masters-page {
+  margin-top: 30px;
+}
+
+.masters-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sidebar-demo .masters-delete,
+.sidebar-demo .masters-cancel {
+  padding: 11px 20px;
+  border: 1px solid #555;
+  border-radius: 999px;
+  color: #fafafa;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sidebar-demo .masters-delete:hover:not(:disabled),
+.sidebar-demo .masters-cancel:hover {
+  background: #303030;
+}
+.sidebar-demo .masters-delete:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sidebar-demo .masters-delete-error {
+  margin-top: 16px;
+  color: #ffb0b0;
+}
+.sidebar-demo .light .masters-heading p {
+  color: #6b635d;
+}
+.sidebar-demo .light .masters-add {
+  background: #292521;
+  border-color: #292521;
+  color: #fffdfb;
+}
+.sidebar-demo .light .masters-add:hover {
+  background: #51443e;
+}
+.sidebar-demo .light .masters-delete,
+.sidebar-demo .light .masters-cancel {
+  border-color: #c8beb6;
+  color: #292521;
+}
+.sidebar-demo .light .masters-delete:hover:not(:disabled),
+.sidebar-demo .light .masters-cancel:hover {
+  background: #e9e2dd;
+}
+.sidebar-demo .light .masters-delete-error {
+  color: #a32e35;
+}

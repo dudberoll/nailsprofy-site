@@ -3,14 +3,19 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="${NAILSPROFI_RELEASE_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 
-DEPLOY_HOST="${DEPLOY_HOST:-}"
+PRODUCTION_IP=185.225.35.83
+DEPLOY_HOST="${DEPLOY_HOST:-$PRODUCTION_IP}"
 DEPLOY_USER="${DEPLOY_USER:-deploy}"
 DEPLOY_BRANCH="${DEPLOY_BRANCH:-main}"
 SITE_ROOT="${SITE_ROOT:-/var/www/nailsprofi}"
 SITE_URL="${SITE_URL:-}"
 SSH_CONFIG="${SSH_CONFIG:-}"
+if [[ "$DEPLOY_HOST" == "$PRODUCTION_IP" ]]; then
+	SSH_CONFIG="${SSH_CONFIG:-$SCRIPT_DIR/cloud-ru-ssh.conf}"
+	SITE_URL="${SITE_URL:-https://nailsprofi.ru}"
+fi
 if [[ -n "$SSH_CONFIG" && "$SSH_CONFIG" != /* ]]; then
 	SSH_CONFIG="$REPO_ROOT/$SSH_CONFIG"
 fi
@@ -23,9 +28,10 @@ fail() {
 usage() {
 	cat <<'EOF'
 Использование:
-  DEPLOY_HOST=HOST [SSH_CONFIG=FILE] [SITE_URL=https://example.ru] ./deploy/deploy.sh publish
-  DEPLOY_HOST=HOST [SSH_CONFIG=FILE] ./deploy/deploy.sh list
-  DEPLOY_HOST=HOST [SSH_CONFIG=FILE] [SITE_URL=https://example.ru] ./deploy/deploy.sh rollback RELEASE
+  ./deploy/deploy.sh publish
+  ./deploy/deploy.sh list
+  ./deploy/deploy.sh verify
+  ./deploy/deploy.sh rollback RELEASE
 EOF
 }
 
@@ -60,8 +66,12 @@ smoke_test() {
 	fi
 
 	local path expected actual
+	local -a route=(--silent)
+	if [[ "$DEPLOY_HOST" == "$PRODUCTION_IP" ]]; then
+		route+=(--resolve "nailsprofi.ru:443:$PRODUCTION_IP" --resolve "www.nailsprofi.ru:443:$PRODUCTION_IP")
+	fi
 	while read -r path expected; do
-		actual="$(curl --silent --show-error --location --output /dev/null \
+		actual="$(curl "${route[@]}" --show-error --location --output /dev/null \
 			--connect-timeout 10 --max-time 30 --write-out '%{http_code}' \
 			"$SITE_URL$path")" || return 1
 		[[ "$actual" == "$expected" ]] || {
@@ -75,16 +85,25 @@ smoke_test() {
 EOF
 }
 
+release_lock() {
+	ssh_to "$DEPLOY_USER@$DEPLOY_HOST" "rmdir '$SITE_ROOT/.activate.lock'"
+}
+
 activate_release() {
 	local release="$1"
 	local target="$SITE_ROOT/releases/$release"
 	local previous
 
-	previous="$(ssh_to "$DEPLOY_USER@$DEPLOY_HOST" "readlink '$SITE_ROOT/current' 2>/dev/null || true")"
+	ssh_to "$DEPLOY_USER@$DEPLOY_HOST" "mkdir '$SITE_ROOT/.activate.lock'" || fail "не удалось заблокировать переключение версии"
+	trap release_lock EXIT
+	previous="$(ssh_to "$DEPLOY_USER@$DEPLOY_HOST" "readlink -f '$SITE_ROOT/current' 2>/dev/null || true")"
+	if [[ -n "${EXPECTED_BASE:-}" ]]; then
+		[[ "$EXPECTED_BASE" =~ ^[0-9a-f]{40}$ && "$previous" == "$SITE_ROOT/releases/"*"-${EXPECTED_BASE:0:12}" ]] || fail "активная версия VPS изменилась"
+	fi
 	ssh_to "$DEPLOY_USER@$DEPLOY_HOST" \
 		"test -f '$target/index.html' && ln -sfn '$target' '$SITE_ROOT/current'"
 
-	if smoke_test; then
+	if smoke_test && [[ "$(ssh_to "$DEPLOY_USER@$DEPLOY_HOST" "readlink -f '$SITE_ROOT/current'")" == "$target" ]]; then
 		printf 'Активирована версия %s.\n' "$release"
 		return 0
 	fi
@@ -96,7 +115,7 @@ activate_release() {
 	else
 		printf 'Проверка первой версии не прошла, снимаю её с публикации.\n' >&2
 		ssh_to "$DEPLOY_USER@$DEPLOY_HOST" \
-			"active=\$(readlink '$SITE_ROOT/current' 2>/dev/null || true); if [ \"\$active\" = '$target' ]; then unlink '$SITE_ROOT/current'; fi"
+			"active=\$(readlink -f '$SITE_ROOT/current' 2>/dev/null || true); if [ \"\$active\" = '$target' ]; then unlink '$SITE_ROOT/current'; fi"
 	fi
 	return 1
 }
@@ -132,7 +151,7 @@ publish() {
 		printf -v rsync_rsh 'ssh -F %q' "$SSH_CONFIG"
 		rsync_ssh=(-e "$rsync_rsh")
 	fi
-	rsync "${rsync_ssh[@]}" -rlptz --delete \
+	rsync ${rsync_ssh[@]+"${rsync_ssh[@]}"} -rlptz --delete \
 		website/dist/ "$DEPLOY_USER@$DEPLOY_HOST:$remote_release/"
 	ssh_to "$DEPLOY_USER@$DEPLOY_HOST" \
 		"find '$remote_release' -type d -exec chmod 755 {} + && find '$remote_release' -type f -exec chmod 644 {} +"
@@ -162,6 +181,7 @@ main() {
 	case "${1:-}" in
 		publish) publish ;;
 		list) list_releases ;;
+		verify) [[ -n "$SITE_URL" ]] || fail "задайте SITE_URL"; smoke_test; echo "HTTP-проверка прошла." ;;
 		rollback) rollback "${2:-}" ;;
 		*) usage; exit 1 ;;
 	esac

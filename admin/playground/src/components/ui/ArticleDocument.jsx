@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { createEditor, Editor, Element, Transforms } from 'slate';
 import { Editable, ReactEditor, Slate, useSlate, withReact } from 'slate-react';
 import { HistoryEditor, withHistory } from 'slate-history';
-import { parseImageLine, serializeImage } from './article-image';
+import { parseImageSet, serializeImage } from './article-image';
 import { parseArticleBody, serializeArticleBody } from './article-body.js';
 
 export function parseBody(body) {
@@ -11,21 +11,22 @@ export function parseBody(body) {
   let ordered = [];
   const flushNormal = () => { if (normal.length) blocks.push(...parseArticleBody(normal)); normal = []; };
   const flushOrdered = () => { if (ordered.length) { const items = parseArticleBody(ordered.map(line => line.replace(/^\d+\. /, '- ')))[0].children; items.forEach((item, index) => { item.orderedPrefix = ordered[index].match(/^\d+\. /)[0]; }); blocks.push({ type: 'numbered-list', children: items }); } ordered = []; };
-  body.forEach(line => { const image = parseImageLine(line); if (image) { flushNormal(); flushOrdered(); blocks.push({ type: 'image', src: image, children: [{ text: '' }] }); } else if (/^\d+\. /.test(line)) { flushNormal(); ordered.push(line); } else { flushOrdered(); normal.push(line); } });
+  body.forEach(line => { const image = parseImageSet(line); if (image) { flushNormal(); flushOrdered(); blocks.push({ type: 'image', ...image, children: [{ text: '' }] }); } else if (/^\d+\. /.test(line)) { flushNormal(); ordered.push(line); } else { flushOrdered(); normal.push(line); } });
   flushNormal(); flushOrdered();
   return blocks.length ? blocks : parseArticleBody([]);
 }
 function serializeBody(blocks) {
-  return blocks.flatMap(block => block.type === 'image' ? [serializeImage(block.src)] : block.type === 'numbered-list' ? serializeArticleBody([{ ...block, type: 'bulleted-list' }]).map((line, index) => `${block.children[index].orderedPrefix || `${index + 1}. `}${line.slice(2)}`) : serializeArticleBody([block]));
+  return blocks.flatMap(block => block.type === 'image' ? [serializeImage(block.src, block.mobile, block.originalId, block.frames)] : block.type === 'numbered-list' ? serializeArticleBody([{ ...block, type: 'bulleted-list' }]).map((line, index) => `${block.children[index].orderedPrefix || `${index + 1}. `}${line.slice(2)}`) : serializeArticleBody([block]));
 }
-function ImageBlock({ attributes, children, element, drag }) {
+function ImageBlock({ attributes, children, element, drag, onEditImage }) {
   const editor = useSlate();
   const path = ReactEditor.findPath(editor, element);
   const move = direction => { const index = path[0] + direction; if (index >= 0 && index < editor.children.length) Transforms.moveNodes(editor, { at: path, to: [index] }); };
-  return <div {...attributes} className="article-image-block"><div contentEditable={false}><img src={element.src} alt="Фото в статье" draggable onDragStart={event => drag.start(event, element)} onDragEnd={drag.end} /><div className="article-image-actions"><button type="button" aria-label="Переместить фото выше" disabled={path[0] === 0} onClick={() => move(-1)}>↑</button><button type="button" aria-label="Переместить фото ниже" disabled={path[0] === editor.children.length - 1} onClick={() => move(1)}>↓</button><button type="button" aria-label="Удалить фото" onClick={() => Transforms.removeNodes(editor, { at: path })}>Удалить фото</button></div></div>{children}</div>;
+  const edit = () => onEditImage?.(element, images => { const path = ReactEditor.findPath(editor, element); Transforms.setNodes(editor, images, { at: path }); });
+  return <div {...attributes} className="article-image-block"><div contentEditable={false}><img src={element.src} alt="Фото в статье" draggable onDoubleClick={onEditImage ? edit : undefined} onDragStart={event => drag.start(event, element)} onDragEnd={drag.end} /><div className="article-image-actions"><button type="button" aria-label="Переместить фото выше" disabled={path[0] === 0} onClick={() => move(-1)}>↑</button><button type="button" aria-label="Переместить фото ниже" disabled={path[0] === editor.children.length - 1} onClick={() => move(1)}>↓</button>{onEditImage && <button type="button" onClick={edit}>Редактировать</button>}<button type="button" aria-label="Удалить фото" onClick={() => Transforms.removeNodes(editor, { at: path })}>Удалить фото</button></div></div>{children}</div>;
 }
-function renderElement({ attributes, children, element }, drag) {
-  if (element.type === 'image') return <ImageBlock attributes={attributes} element={element} drag={drag}>{children}</ImageBlock>;
+function renderElement({ attributes, children, element }, drag, onEditImage) {
+  if (element.type === 'image') return <ImageBlock attributes={attributes} element={element} drag={drag} onEditImage={onEditImage}>{children}</ImageBlock>;
   if (element.type === 'heading-two') return <h3 {...attributes}>{children}</h3>;
   if (element.type === 'heading-three') return <h4 {...attributes}>{children}</h4>;
   if (element.type === 'bulleted-list') return <ul {...attributes}>{children}</ul>;
@@ -77,7 +78,7 @@ function Toolbar() {
     {button('Повторить действие', '↷', () => HistoryEditor.redo(editor), undefined, !editor.history.redos.length)}
   </div>;
 }
-export function ArticleDocument({ body, onChange, pendingImage, onImageInserted }) {
+export function ArticleDocument({ body, onChange, pendingImage, onImageInserted, onEditImage }) {
   const editor = useMemo(() => { const instance = withReact(withHistory(createEditor())); const isVoid = instance.isVoid; instance.isVoid = element => element.type === 'image' || isVoid(element); return instance; }, []);
   const initialValue = useMemo(() => parseBody(body), []);
   const dragRef = useRef(null);
@@ -130,6 +131,6 @@ export function ArticleDocument({ body, onChange, pendingImage, onImageInserted 
       if (from != null) { if (from < target) target--; if (from !== target) Transforms.moveNodes(editor, { at: [from], to: [target] }); }
     } finally { stopDrag(); }
   };
-  useEffect(() => { if (!pendingImage) return; const index = editor.selection ? editor.selection.anchor.path[0] + 1 : editor.children.length; Transforms.insertNodes(editor, { type: 'image', src: pendingImage, children: [{ text: '' }] }, { at: [index] }); onImageInserted(); }, [pendingImage, editor, onImageInserted]);
-  return <Slate editor={editor} initialValue={initialValue} onChange={value => { if (editor.operations.some(operation => operation.type !== 'set_selection')) onChange(serializeBody(value)); }}><Editable className="blog-editor__body blog-editor__editable" aria-label="Текст статьи" placeholder="Начните писать статью…" role="textbox" aria-multiline="true" renderElement={props => renderElement(props, drag)} renderLeaf={renderLeaf} onDragOver={dragOver} onDrop={drop} spellCheck onKeyDown={event => { const modifier = event.metaKey || event.ctrlKey; if (modifier && ['b', 'i'].includes(event.key.toLowerCase())) { event.preventDefault(); const mark = event.key.toLowerCase() === 'b' ? 'bold' : 'italic'; Editor.marks(editor)?.[mark] ? Editor.removeMark(editor, mark) : Editor.addMark(editor, mark, true); } else if (event.key === 'Enter') { const [item] = Editor.nodes(editor, { match: node => Element.isElement(node) && node.type === 'list-item' }); if (item && Editor.string(editor, item[1]) === '') { event.preventDefault(); Transforms.unwrapNodes(editor, { match: isList, split: true }); Transforms.setNodes(editor, { type: 'paragraph' }, { match: node => Element.isElement(node) && node.type === 'list-item' }); } } }} /><span ref={markerRef} className="article-drag-marker" style={{ display: 'none' }} aria-hidden="true" /><Toolbar /></Slate>;
+  useEffect(() => { if (!pendingImage) return; const index = editor.selection ? editor.selection.anchor.path[0] + 1 : editor.children.length; Transforms.insertNodes(editor, { type: 'image', ...(typeof pendingImage === 'string' ? { src: pendingImage } : pendingImage), children: [{ text: '' }] }, { at: [index] }); onImageInserted(); }, [pendingImage, editor, onImageInserted]);
+  return <Slate editor={editor} initialValue={initialValue} onChange={value => { if (editor.operations.some(operation => operation.type !== 'set_selection')) onChange(serializeBody(value)); }}><Editable className="blog-editor__body blog-editor__editable" aria-label="Текст статьи" placeholder="Начните писать статью…" role="textbox" aria-multiline="true" renderElement={props => renderElement(props, drag, onEditImage)} renderLeaf={renderLeaf} onDragOver={dragOver} onDrop={drop} spellCheck onKeyDown={event => { const modifier = event.metaKey || event.ctrlKey; if (modifier && ['b', 'i'].includes(event.key.toLowerCase())) { event.preventDefault(); const mark = event.key.toLowerCase() === 'b' ? 'bold' : 'italic'; Editor.marks(editor)?.[mark] ? Editor.removeMark(editor, mark) : Editor.addMark(editor, mark, true); } else if (event.key === 'Enter') { const [item] = Editor.nodes(editor, { match: node => Element.isElement(node) && node.type === 'list-item' }); if (item && Editor.string(editor, item[1]) === '') { event.preventDefault(); Transforms.unwrapNodes(editor, { match: isList, split: true }); Transforms.setNodes(editor, { type: 'paragraph' }, { match: node => Element.isElement(node) && node.type === 'list-item' }); } } }} /><span ref={markerRef} className="article-drag-marker" style={{ display: 'none' }} aria-hidden="true" /><Toolbar /></Slate>;
 }

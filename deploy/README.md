@@ -1,6 +1,6 @@
 # Развёртывание NailsProfi на общем Cloud VPS
 
-VPS `194.113.34.112` обслуживает несколько сайтов. У каждого сайта должен быть
+VPS `185.225.35.83` обслуживает несколько сайтов. У каждого сайта должен быть
 свой Nginx `server_name` и отдельный каталог публикации. NailsProfi использует
 домен `nailsprofi.ru` и каталог `/var/www/nailsprofi`; конфигурация второго
 сайта должна указывать его собственный домен и каталог.
@@ -42,24 +42,23 @@ Mac с Codex
 
 ## Подключение к Cloud VPS
 
-Ключ хранится вне проекта в `~/.ssh/nikass-cloud-vps` с правами `600`.
-Профиль включает проверку отпечатка сервера и подключается через Wi-Fi
-интерфейс `en0`.
+Ключ хранится вне проекта в `~/.ssh/nikass-new-server` с правами `600`.
+Профиль включает проверку отпечатка сервера.
 
 Из корня проекта:
 
 ```bash
-ssh -F deploy/cloud-ru-ssh.conf nikass-cloud-vps
+ssh -F deploy/cloud-ru-ssh.conf 185.225.35.83
 ```
 
-Профиль даёт интерактивный SSH-доступ и используется скриптом публикации.
+Профиль даёт SSH-доступ по ключу и используется скриптом публикации.
 Nginx направляет запрос по точному доменному имени из `server_name`; не
 добавляйте домены другого сайта в блок NailsProfi.
 
 ## Параметры NailsProfi
 
-- VPS: `194.113.34.112` (SSH-профиль `nikass-cloud-vps`);
-- SSH-пользователь: `nikass`;
+- VPS: `185.225.35.83` (SSH-профиль `185.225.35.83`);
+- SSH-пользователь: `deploy`;
 - домен: `nailsprofi.ru` (основной, без `www`);
 - каталог публикации: `/var/www/nailsprofi`;
 - Nginx root: `/var/www/nailsprofi/current`.
@@ -68,8 +67,15 @@ Nginx направляет запрос по точному доменному �
 — должны указывать на этот VPS. Приватный ключ и пароли в репозиторий не добавлять.
 
 Разделы 1–3 ниже описывают подготовку нового сервера. На текущем Cloud VPS уже
-установлен Nginx и настроен пользователь `nikass`; для публикации используйте
+установлен Nginx и настроен пользователь `deploy`; для публикации используйте
 раздел 6.
+
+На действующем VPS не запускайте разделы 1–5. Конфигурация Nginx
+`z-nailsprofi` использует сертификат из `/etc/letsencrypt/live/nailsprofi.ru/`.
+Certbot продлевает его через webroot `/var/www/html` и перезагружает Nginx.
+Для продления оба домена должны доставлять HTTP-запросы ACME на этот сервер.
+Команда `./deploy/deploy.sh verify` и проверки при публикации обращаются
+прямо к новому IP по HTTPS с именем домена вне зависимости от DNS.
 
 ## 1. Создание VPS
 
@@ -206,8 +212,8 @@ Codex после разрешения запускает ту же команд�
 ### Текущая публикация NailsProfi
 
 - основной домен: `nailsprofi.ru` без `www`;
-- общий VPS: `194.113.34.112`;
-- SSH-пользователь: `nikass`;
+- общий VPS: `185.225.35.83`;
+- SSH-пользователь: `deploy`;
 - каталог сайта: `/var/www/nailsprofi`;
 - SSH-профиль: `deploy/cloud-ru-ssh.conf`.
 
@@ -221,10 +227,6 @@ Codex после разрешения запускает ту же команд�
 отправлены в GitHub:
 
 ```bash
-SSH_CONFIG=deploy/cloud-ru-ssh.conf \
-DEPLOY_HOST=nikass-cloud-vps \
-DEPLOY_USER=nikass \
-SITE_URL=https://nailsprofi.ru \
 ./deploy/deploy.sh publish
 ```
 
@@ -242,16 +244,14 @@ SITE_URL=https://nailsprofi.ru \
 > ответ 404 для неизвестного URL и Google-файл. Не меняй домен, DNS, Nginx или
 > SSH без моего отдельного подтверждения.
 
-Приватный SSH-ключ находится только на Mac в `~/.ssh/nikass-cloud-vps` и в Git
+Приватный SSH-ключ находится только на Mac в `~/.ssh/nikass-new-server` и в Git
 не добавляется.
 
 ## Просмотр версий и откат
 
 ```bash
-DEPLOY_HOST=VPS_IP ./deploy/deploy.sh list
-
-DEPLOY_HOST=VPS_IP \
-SITE_URL=https://example.ru \
+./deploy/deploy.sh list
+./deploy/deploy.sh verify
 ./deploy/deploy.sh rollback 20260808120000-1a2b3c4d5e6f
 ```
 

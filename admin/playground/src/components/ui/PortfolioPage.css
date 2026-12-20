@@ -1,0 +1,45 @@
+.portfolio-page .catalog-grid .master-card {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.portfolio-page .catalog-grid .master-card-button.is-selected .portfolio-card__photo {
+  outline: 3px solid #f17478;
+  outline-offset: 3px;
+}
+
+.portfolio-page .master-card .portfolio-card__photo {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 12px;
+}
+
+.portfolio-card__number {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 65%);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.portfolio-page .master-fields input[type="file"] { border-radius: 14px; }
+.portfolio-page input::file-selector-button {
+  margin-right: .75rem;
+  border: 0;
+  border-radius: 999px;
+  padding: .45rem .8rem;
+  color: inherit;
+  background: rgb(128 128 128 / 25%);
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .portfolio-page .master-dialog-header-edit { flex-wrap: wrap; }
+  .portfolio-page .master-floating-actions { margin-left: 0; }
+}
