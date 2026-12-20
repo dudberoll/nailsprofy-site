@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { ExpandableDataRow, type DataRowItem } from './ExpandableDataRow';
-import { defaultItems } from './activity-examples';
 import { sections, filters } from '../../sections';
 import { Palette } from './Palette';
 import { Trash2 } from 'lucide-react';
@@ -102,7 +101,7 @@ export function ActivityFeed({
   onCancel?: (drafts: Draft[]) => Promise<void>;
   onOpenDraft?: (draft: Draft) => void;
 }) {
-  const [examples, setExamples] = useState(defaultItems);
+  const [examples, setExamples] = useState<DataRowItem[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [category, setCategory] = useState('Все');
   const [confirmation, setConfirmation] = useState<'delete' | 'deploy' | null>(null);
@@ -245,7 +244,6 @@ export function ActivityFeed({
         </div>
       </div>
       <ExpandableDataRow
-        defaultExpandedIds={defaultItems.slice(0, 1).map((item) => item.id)}
         onRowAction={(_, item) => {
           if (item.publication) return onPublication?.(item.publication);
           const draft = drafts.find((draft) => draft.id === item.id);

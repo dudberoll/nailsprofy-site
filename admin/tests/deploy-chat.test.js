@@ -19,7 +19,8 @@ test('выпуск доступен только подтверждённому 
     return { status: 'published', commit: 'a'.repeat(40) };
   });
   await ready;
-  expect(calls[0].params).toMatchObject({ cwd: '/project', ephemeral: false, sandbox: 'read-only' });
+  expect(calls[0].params).toMatchObject({ cwd: '/project', model: 'gpt-6.1-terra', ephemeral: false, sandbox: 'read-only' });
+  expect(calls.find(call => call.method === 'turn/start').params).toMatchObject({ model: 'gpt-6.1-terra', effort: 'high' });
   const input = { threadId: 'release', turnId: 'turn', tool: 'publish_selected_release', arguments: {} };
   expect(await chat.call({ ...input, threadId: 'other' })).toBeNull();
   expect(await chat.call({ ...input, turnId: 'other' })).toBeNull();

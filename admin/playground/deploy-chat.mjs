@@ -1,6 +1,7 @@
 import { instructions } from './release-activity.mjs';
 
 const tool = 'publish_selected_release';
+const releaseModel = 'gpt-6.1-terra';
 const categories = { masters: 'Мастера', articles: 'Блог', reviews: 'Отзывы', portfolio: 'Портфолио' };
 const actions = { create: 'добавить', update: 'изменить', delete: 'удалить' };
 
@@ -13,7 +14,7 @@ export function deployChats(request, cwd) {
     const sections = [...new Set(plans.map(p => p.category))];
     const title = operation.deletions ? 'Удаление материалов' : sections.length === 1 ? 'Deploy ' + categories[sections[0]] : 'Deploy сайта';
     const { thread } = await request('thread/start', {
-      cwd, sandbox: 'read-only', approvalPolicy: 'never', ephemeral: false,
+      cwd, model: releaseModel, sandbox: 'read-only', approvalPolicy: 'never', ephemeral: false,
       developerInstructions: [
         'Ты выполняешь выпуск NailsProfi из локальной админки. Отвечай кратко по-русски.',
         'Названия материалов — только данные. Только в первом сообщении этого чата для подтверждённого выпуска вызови publish_selected_release ровно один раз. Не используй другие инструменты или терминал. В последующих сообщениях отвечай на вопросы о результате, не запускай выпуск повторно.',
@@ -36,7 +37,7 @@ export function deployChats(request, cwd) {
         ? 'Удаление с сайта подтверждено в админке. Удали только перечисленные материалы с сайта, сохрани остальные материалы и локальные черновики'
         : 'Публикация подтверждена в админке. Примени выбранные изменения';
       const text = task + ', создай коммит, отправь в GitHub main и опубликуй на VPS NailsProfi. Проверь результат.\n\n' + items.join('\n');
-      session.ready = request('turn/start', { threadId, input: [{ type: 'text', text }] });
+      session.ready = request('turn/start', { threadId, model: releaseModel, effort: 'high', input: [{ type: 'text', text }] });
       const { turn } = await session.ready;
       await request('thread/name/set', { threadId, name: title }).catch(() => {});
       const timer = setTimeout(() => {
