@@ -7,6 +7,12 @@ interface Props {
 }
 
 const { cards } = Astro.props;
+const firstArticlePhoto = (card: BlogArticle) => {
+	for (const line of card.body) {
+		const match = /^!\[Фото\]\((\/images\/blog\/draft-[a-f0-9]{64}\.(?:jpeg|png|webp))(?: (\/images\/blog\/draft-[a-f0-9]{64}\.(?:jpeg|png|webp)))?\)$/.exec(line.trim());
+		if (match) return match[1];
+	}
+};
 ---
 
 <section class="journal-section" aria-labelledby="journal-title">
@@ -23,7 +29,7 @@ const { cards } = Astro.props;
 			cards.map((card, index) => (
 				<article>
 					<a class="journal-card-link" href={articlePath(card)}>
-						<img src={blogCardImages[index % blogCardImages.length]} alt="" loading="lazy" />
+						<img src={firstArticlePhoto(card) ?? blogCardImages[index % blogCardImages.length]} alt="" loading="lazy" />
 						<div class="journal-card-content">
 							<h3>{card.title}</h3>
 							<time datetime={card.date}>{formatBlogDate(card.date)}</time>
