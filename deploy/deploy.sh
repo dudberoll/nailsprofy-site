@@ -148,7 +148,8 @@ publish() {
 	local -a rsync_ssh=()
 	if [[ -n "$SSH_CONFIG" ]]; then
 		local rsync_rsh
-		printf -v rsync_rsh 'ssh -F %q' "$SSH_CONFIG"
+		[[ "$SSH_CONFIG" != *\"* && "$SSH_CONFIG" != *\\* ]] || fail "неподдерживаемые символы в пути SSH_CONFIG"
+		rsync_rsh="ssh -F \"$SSH_CONFIG\""
 		rsync_ssh=(-e "$rsync_rsh")
 	fi
 	rsync ${rsync_ssh[@]+"${rsync_ssh[@]}"} -rlptz --delete \
